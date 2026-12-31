@@ -1,0 +1,27 @@
+// Bölümü hızlandırılmış oynatan test. Çubukla yürür (duvara çarpar), yalnızca ekrandaki düğmelere basar.
+window.bot = async function (pick = {}, o = {}) {
+  const g = game, $ = i => document.getElementById(i), log = [], T = {}; g.pause = true; let lastSub = '', lastGoal = '', stuck = 0, tried = 0, cw = 0; if (!o.keep) (o.from?.ch === 2 ? g.begin2 : g.begin)(o.from || g.fresh(), o.intro); const t0 = g.t;
+  const L = x => log.push(`${(g.t - t0).toFixed(0)}s ${x}`), dist = p => Math.hypot(p.x - g.cam.pos.x, p.z - g.cam.pos.z), stop = () => { g.stick.x = g.stick.y = 0; }, face = p => { g.cam.turn = null; g.cam.yaw = Math.atan2(-(p.x - g.cam.pos.x), -(p.z - g.cam.pos.z)); };
+  const walk = (node, d = .3) => { const q = g.room(g.cam.pos), a = g.nearest(); if (g.room(g.N[node].p) === q && dist(g.N[node].p) < d) { stop(); stuck = 0; return true; }
+    let n = a === node ? node : g.route(a, node); if (g.room(g.N[n].p) !== q && dist(g.N[a].p) > .3 && !T['v' + a]) n = a; else if (n !== a) { for (const k in T) if (k[0] === 'v') delete T[k]; T['v' + a] = 1; }
+    const p = g.N[n].p; face(p); g.stick.y = 1; g.stick.x = 0; const m = `${g.cam.pos.x.toFixed(1)},${g.cam.pos.z.toFixed(1)}`; stuck = m === T.pos ? stuck + 1 : 0; T.pos = m; if (stuck > 5) g.stick.x = stuck % 20 < 10 ? 1 : -1; if (stuck === 25) L(`!! TAKILDI ${m} -> ${n} (hedef ${node})`); return false; };
+  for (let i = 0; i < (o.max || 1300) * 5; i++) {
+    await g.ff(.2); const s = $('sub').textContent; if (s && s !== lastSub) L(`[${$('sub').className}] ${s}`); lastSub = s; const gl = $('goal').textContent; if (gl !== lastGoal && !/: \d/.test(gl)) L('GÖREV: ' + gl); lastGoal = gl; o.each?.(g, L);
+    if (!$('card').hidden) { L('KART: ' + $('cardin').innerText.replace(/\n+/g, ' / ')); break; } if (o.stop && o.stop(g)) { L('DURDU'); break; }
+    if (!$('mute').hidden) { T.pt = (T.pt || 0) + .2; if (T.pt > .6 && !o.nomute) { L('ACİL: ' + $('mute').textContent); $('mute').click(); T.pt = -9; } continue; } T.pt = 0;
+    if (!$('phone').hidden) { stop(); T.ph = (T.ph || 0) + .2; const b = [...$('ph').querySelectorAll('button')].filter(b => !b.hidden); if (T.ph < 2 || !b.length) continue; T.ph = 0; L('KÂĞIT: ' + $('ph').innerText.replace(/\s+/g, ' ').slice(0, 80)); b[0].click(); continue; }
+    const cs = [...$('choices').children]; if (cs.length) { stop(); cw += .2; const key = cs.map(b => b.textContent).join('|'); let w = /^Pencereyi|^Dön, bak/.test(key) ? 1 : 0; for (const k in pick) if (key.includes(k)) w = pick[k]; if (w === 'sus') continue; if (cw > 2) { L(`SEÇ: ${cs[w].textContent}`); cs[w].click(); cw = 0; } continue; } cw = 0;
+    if (!$('hold').hidden) { const h = $('hold').innerText.trim(); if (h !== T.hl) { L('BASILI TUT: ' + h); T.ht = g.t; } T.hl = h; if (o.tepki && g.t < T.ht + o.tepki * .6) continue; if (/^Hızlı/.test(h)) { if (!o.notap) for (let q = 0; q < (Math.random() < (o.tps || 5) / 5 % 1 ? 1 : 0) + Math.floor((o.tps || 5) / 5); q++) { $('hold')._set(true); $('hold')._set(false); } } else $('hold')._set(/^Bırak/.test(h) ? !!o.hog : !o.nohold || !/tut$|^Tut|ağzını/.test(h)); continue; } T.hl = '';
+    if (g.hid.spot) { stop(); g.hid.on = !o.open && !!(g.F.eye && g.hid.lock) || !!o.shut; if (g.hid.lock) { T.air = Math.min(T.air ?? 1, g.hid.air); T.ns = Math.max(T.ns ?? 0, g.hid.noise); } if (!$('out').hidden && /^Annene/.test(gl)) { L(`ÇIK en az nefes ${(T.air ?? 1).toFixed(2)}, en çok ses ${(T.ns ?? 0).toFixed(2)}`); $('out').click(); } continue; }
+    if (!g.can()) { stop(); T.can = 0; continue; } if (o.tepki && !T.can) T.can = g.t + o.tepki; if (o.tepki && g.t < T.can) { stop(); continue; } if (o.idle) { stop(); continue; }
+    if (g.F.sus && !o.kipir) { T.su ||= g.t + (o.gec || 0); if (g.t >= T.su) { stop(); continue; } } else T.su = 0;
+    if (g.F.gir) { if (o.hide === null) { stop(); continue; } if (walk('e3', .4)) { face({ x: -2.05, z: 6.7 }); g.ui(); const b = [...$('acts').children].find(b => /^Sandığa/.test(b.textContent)); if (b) { L('GİR ' + gl); b.click(); } } continue; }
+    if (g.F.gelin) { const w = [0, 1, 2], an = w.find(i => g.kim(i) === g.anne), ys = w.find(i => g.kim(i) === (o.yanlis || g.yenge)), bk = o.bakma ? null : w.find(i => !g.F.gor[i]), h = bk ?? (o.yanlis ? ys : an); if (walk('g' + h, .3)) { face({ x: [-1.25, 0, 1.25][h], z: -25.7 }); g.ui(); if ((T.kn = (T.kn || 0) + .2) < 3.4) continue; const b = [...$('acts').children].find(b => (bk == null ? /^Duva/ : /^Ayak/).test(b.textContent)); if (b) { L('YAP: ' + b.textContent + ' ' + h); b.click(); T.kn = 0; } else if (T.kn > 12) L('!! gelin düğmesi yok'); } continue; }
+    if (g.F.silent && !o.move) { stop(); continue; }
+    if (g.F.hide) { if (o.hide === null) { stop(); continue; } if (walk('c4', .5)) { face({ x: 3.55, z: 6.24 }); g.ui(); const b = [...$('acts').children].find(b => /^Yatağın/.test(b.textContent)); if (b) { L('GİR ' + gl); b.click(); } else if (!T.nb) { T.nb = 1; L('!! saklanma düğmesi yok'); } } continue; }
+
+
+    if (g.goalNode) { const as = g.ACT.filter(a => a.go && a.on()), go = as[0]; if (walk(g.goalNode)) { if (go) { face(go.p); g.ui(); const lab = typeof go.l === 'function' ? go.l() : go.l, b = [...$('acts').children].find(b => b.textContent === lab); if (b) { L('YAP: ' + b.textContent); b.click(); tried = 0; } else if (++tried === 60) L(`!! düğme yok: ${lab} @${g.goalNode}`); } else { const l = g.N[g.goalNode].look; if (l) face(l); if (++tried === 100) L(`!! hedefte bekliyor ${g.goalNode} ${gl}`); } } } else stop();
+  }
+  stop(); return log;
+};

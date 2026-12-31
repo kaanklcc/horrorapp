@@ -1,0 +1,4 @@
+# Oynanış videoları (toplam 360 MB)
+*.mp4
+.claude/
+node_modules/

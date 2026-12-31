@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kapıyı Açma</title>
+<meta name="claude:search" content="Kapıyı Açma, Türkçe, dikey ekranlı, birinci şahıs 3D korku oyunu prototipi. Ana menüde karanlık bir girişte üç kapı durur, her kapı ayrı bir hikâyedir: Kapıda Biri Var, Tur Saati ve İki Kere Çağırırsa. Oyuncu kapıyı seçer, bölümü seçer, kaldığı yerden devam eder. Bulunan tuhaflıklar ve görülen sonlar menüde sayılır. Ayarlar üç oyunda ortaktır. Yüksek sesli ani korkutma içerir. Loş ışık, ıslak zemin, kahverengi, soluk yeşil ve mavi kapılar.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#020304">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,800;1,500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div id="grain"></div><div id="vig"></div>
+
+  <section id="ana" hidden aria-label="Ana menü">
+    <div id="kapilar"></div>
+    <div class="alt">
+      <p id="sec">Bir kapı seç</p>
+      <button id="devam" class="ana"><b></b><span></span></button>
+      <div class="iki"><button id="ayarAc">Ayarlar</button><button id="sesAc">Ses açık</button></div>
+    </div>
+  </section>
+
+  <section id="hik" hidden aria-label="Hikâye">
+    <button id="geri" aria-label="Kapılara dön"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="sol" class="ok" aria-label="Önceki kapı"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="sag" class="ok" aria-label="Sonraki kapı"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="panel">
+      <h2 id="had"></h2><p id="kanca"></p>
+      <div id="bol" role="radiogroup" aria-label="Bölüm"></div>
+      <p id="sayac"></p>
+      <button id="oyna" class="ana"></button><button id="bastan" class="ikinci">Bölümü baştan oyna</button>
+    </div>
+  </section>
+
+  <h1 id="logo" aria-label="Kapıyı Açma"><span aria-hidden="true">Kapıy<i id="aralik"></i></span><span aria-hidden="true">Açma</span></h1>
+
+  <section id="yuk" aria-live="polite">
+    <div id="ybas"><p id="yust"></p><h2 id="yad"></h2></div>
+    <div id="esik"><i></i><b></b><b></b></div>
+    <p id="yipucu">Kulaklık tak. Işığı kapat.</p>
+    <button id="basla" disabled>Yükleniyor</button>
+    <small id="uyari">Yüksek sesli ani korkutma içerir.</small>
+    <div id="hata" hidden><button id="tekrar" class="ana">Yeniden dene</button><button id="vazgec" class="ikinci">Ana menü</button></div>
+  </section>
+
+  <section id="ayar" hidden role="dialog" aria-modal="true" aria-label="Ayarlar">
+    <h2>Ayarlar</h2><div id="aset"></div>
+    <h3>Nasıl oynanır</h3><p>Soldaki çubukla yürü, ekranı sürükleyerek etrafa bak. Bilgisayarda WASD, fare ve E.</p>
+    <button id="akapat" class="ana">Tamam</button><button id="sil" class="ikinci">Bütün ilerlemeyi sil</button>
+  </section>
+  <div id="perde"></div>
+</main>
+<div id="oyun" hidden></div>
+<div id="dik"><b>Telefonu dik tut</b><span>Bu oyun dikey ekranda oynanıyor.</span></div>
+<noscript>Bu oyun için JavaScript gerekli.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

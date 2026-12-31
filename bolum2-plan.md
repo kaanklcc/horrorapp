@@ -1,0 +1,39 @@
+# Bölüm 2: Alt Kat (yapıldı)
+
+Kurye hikâyesi burada tamamen kapanır.
+
+## Gerçek
+- Adam kurye değil. Aylardır boş sanılan alt katta gizlice yaşıyor, tavandaki delikten Deniz'i izliyor.
+- O gece kurye kılığına girdi. Gerçek kurye Ayşe erken gelince onu da alt kata kapattı.
+- Alt kat Deniz'in evinin kopyası. Sofrada Deniz'in kazağını giyen bir manken oturuyor.
+
+## Akış
+1. **Delik:** "Üç ay önce." Oyuncu adamın gözünden bakar, bunu sonra anlar.
+2. **Cep:** Yağmurluğun cebinde Ayşe'nin telefonu çalar.
+3. **Merdiven:** Işık söner. Yanınca adam yukarıdadır ve Deniz'in evine girip kapıyı kilitler.
+4. **Kopya ev:** Manken, fotoğraf duvarı, kilitli odadaki Ayşe. Delikten bakınca adam yukarıdan geri bakar.
+5. **Sofra:** Bildiği saklanma yerleri işe yaramaz. Mankenin yerine oturulur, adam karşıya geçip konuşur.
+6. **Anahtar:** Sessiz yürüme. Sonra seçim: Ayşe'yi çıkar ya da tek başına kaç.
+7. **Tuzak:** Telefon banyoda çaldırılır, adam içeri girince kapı üstüne kilitlenir.
+8. **Kovalamaca ve son kapı:** Polis gelir.
+9. **Dokuz gün sonra:** Kapı yine çalar. Son karede delik kapanır.
+
+## Sonlar
+- **İki tabak:** Ayşe kurtarılır, sofraya oturur.
+- **Tek tabak:** Deniz tek başına kaçar. Ayşe'yi polis çıkarır, geriye bir fiş kalır.
+
+## Bölüm 1'den gelenler
+Adını söylemek, yalnız olduğunu belli etmek, "babam içeride" yalanı ve kapıyı açmak, adamın sofradaki, delikteki ve günlükteki sözlerini değiştirir.
+
+## Sonraya
+Seslendirme: bütün replikler tek yerden (`say`) geçiyor, ses dosyaları oraya bağlanır.
+
+## Kovalama, kapı ve jumpscare (iki bölüm)
+- **Jumpscare:** Önce sessizlik, sonra yüzü bir anda bütün ekranda ve çığlık. Hikâyenin içinde, iyi oynayan da görür. Bölüm 1: açılış, televizyondan sonra, salon camı, yatağın altı, kapı deliği, elektrik kesilince, notun ardından. Bölüm 2: merdiven ışığı, tavandaki delik, sofra, banyo kapısı, son kapının deliği, son kare.
+- **Dış kapı (Bölüm 1):** Adam gitmez. Kapıyı açmadıysan kilidi zorlayıp aralar, açtıysan elini çekmez. Hızlı basıp kapatılır, iki vuruş tutulur.
+- **Mutfak camı (Bölüm 1):** Elektrik kesilince içeri dalar. Yatak odasına koşulur, sıkışan kapı omuzlanır, yüzüne kapatılır, üç vuruş tutulur. Sonra mutfağa döner, saklanma başlar.
+- **Banyo (Bölüm 2):** Kapı üstüne hızlı basarak kapatılır, Ayşe kilidi takarken üç vuruş tutulur.
+- **Merdiven (Bölüm 2):** Adam koşar, mesafe açılınca hızlanır. Yukarıda dış kapı sıkışır, omuzlanır.
+- **Son kapı (Bölüm 2):** Yüzüne kapatılır, üç vuruş tutulur.
+- **Bıçak:** Koşarken arkadan yetişirse bir kez kurtarır.
+- Yakalandıkça bir sonraki deneme biraz kolaylaşır. Kod: `js/kapi.js`.

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Tur Saati</title>
+<meta name="claude:search" content="Tur Saati, Türkçe, dikey ekranlı, birinci şahıs 3D korku oyunu prototipi, iki bölüm. Bölüm 1 On Üçüncü Yatak: karlı bir gecede huzurevi bekçisi uyuyanları sayar, duvardaki anahtarları bekçi saatiyle çevirir, binadaki yedi tuhaflığı arar, öbür bekçiden kaçar, kapıyı yüzüne kapatır ve uyuyor gibi yapar. Tam ekran jumpscare içerir. Bölüm 2 Yedinci Anahtar: bodrumda bavulları sayar, dolapta nefesini tutar, Nefise Hanım'ı tekerlekli sandalyeyle çıkarır, adamı bodruma kilitler ve deftere on iki ya da on üç yazar. İki sonu, duraklatma ve ayar menüsü var. Karanlık koridor, soluk yeşil görünüm.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#05070a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,800;1,500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="js/bodrum.js">
+<link rel="modulepreload" href="js/bolum1.js">
+<link rel="modulepreload" href="js/bolum2.js">
+<link rel="modulepreload" href="js/bulanik.js">
+<link rel="modulepreload" href="js/core.js">
+<link rel="modulepreload" href="js/el.js">
+<link rel="modulepreload" href="js/eller.js">
+<link rel="modulepreload" href="js/farklar.js">
+<link rel="modulepreload" href="js/isik.js">
+<link rel="modulepreload" href="js/kopru.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/man.js">
+<link rel="modulepreload" href="js/people.js">
+<link rel="modulepreload" href="js/sound.js">
+<link rel="modulepreload" href="js/world.js">
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" aria-label="Oyun görüntüsü"></canvas>
+  <div id="grain"></div><div id="vig"></div><div id="lids"></div><div id="red"></div><div id="dread"></div>
+  <div id="spots"></div>
+  <button id="edge" hidden aria-label="Hedefe dön"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <header id="top"><p id="goal" aria-live="polite"></p><div id="tools"><button id="snd" aria-label="Sesi kapat">Ses açık</button><button id="pz" aria-label="Duraklat"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4v16M17 4v16" fill="none" stroke="currentColor" stroke-width="4"/></svg></button></div></header>
+  <p id="cnt"></p><p id="toast" role="status"></p><b id="pop" aria-hidden="true"></b>
+  <section id="low">
+    <p id="sub" aria-live="polite"></p>
+    <div id="timer" hidden><i></i></div>
+    <div id="choices"></div>
+    <div id="hide" hidden><div class="bar"><span>Sakin</span><b><i id="air"></i></b></div><div class="bar noise"><span>Şüphe</span><b><i id="noise"></i></b></div><button id="breath">Basılı tut: gözlerini kapat</button><button id="out">Kalk</button></div>
+    <button id="mute" hidden>Telefonu sustur!</button>
+    <div id="row" hidden><div id="stick" role="group" aria-label="Yürüme çubuğu"><i></i></div><div id="acts"></div></div>
+    <button id="back" hidden>Arkana bak</button>
+    <button id="hold" hidden><i></i><span></span></button>
+  </section>
+  <div id="phone" hidden><div class="dev"><div class="bar0"><span id="clock">23.41</span><span id="bat">%38</span></div><div id="ph"></div></div></div>
+  <div id="fade"></div>
+  <p id="cap" aria-live="polite"></p><button id="skip" hidden>Geç</button>
+  <section id="pause" hidden aria-label="Duraklatıldı"><h2>Durdu</h2><p id="pgoal"></p><ul id="pfind"></ul><div id="pset"></div><button id="pgo">Devam et</button><button class="alt" id="pnew">Bölümü baştan başlat</button></section>
+  <section id="card"><div id="cardin"><h1>Tur<br>Saati</h1><p>Bölüm 1: On Üçüncü Yatak</p><button id="play" disabled>Yükleniyor</button><small>Soldaki çubukla yürü, ekranı sürükleyerek etrafa bak. Bilgisayarda WASD, fare ve E. Kulaklık tak. Yüksek sesli ani korkutma içerir.</small></div></section>
+</main>
+<noscript>Bu oyun için JavaScript gerekli.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
