@@ -390,7 +390,7 @@ float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
   const GC = hemi.groundColor.getHex();
   const W = {
     scene, door, slats, bedG: bed, solids, idoor, lever: lv, coat: coatG, coatG, prints, fog, doll, rocker: rk, refl, mk, items, homes, slip, water, pocket, figure, shadeM, note, plate1, plate2, chair1, chair2, stack, win, phoneLit, L, moto,
-    power: 1, flick: 1, flash: 0, tvOn: false, curtainShut: false, doorA: 0, doorT: 0, dim: 1, lamp: { hall: 1, salon: 1, kitchen: 1, bed: 1, bath: 1 }, sway: 0, lamp2: 1, handle: 0, rattle: 0, rock: 0, dollAt: 0, shower: 1, showerT: 1, clock: 0, clockOn: true, slam: 0, siren: 0, adapt: 0, cur: .24,
+    power: 1, flick: 1, flash: 0, tvOn: false, curtainShut: false, doorA: 0, doorT: 0, dim: 1, lamp: { hall: 1, salon: 1, kitchen: 1, bed: 1, bath: 1 }, dug: {}, los: 1, sway: 0, lamp2: 1, handle: 0, rattle: 0, rock: 0, dollAt: 0, shower: 1, showerT: 1, clock: 0, clockOn: true, slam: 0, siren: 0, adapt: 0, cur: .24,
     refresh() { for (const k in L) L[k].shadow.needsUpdate = true; },
     setCurtain(v, now) { W.curtainShut = v; if (now) W.cur = v ? .97 : .24; },
     setLatch(v) { latch.rotation.z = v ? Math.PI / 2 : 0; W.refresh(); },
@@ -403,11 +403,11 @@ float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     setDoor(a, now) { W.doorT = a; if (now) { W.doorA = a; door.rotation.y = -a; W.refresh(); } },
     update(dt, t) {
       const p = W.power * W.flick;
-      for (const k in base) L[k].intensity = base[k] * p * W.lamp[k] * W.dim;
-      bath.intensity = 5 * p * W.lamp.bath * W.dim; hemi.intensity = (.12 + .6 * p * W.dim) + W.flash * 2.2 + (1 - p) * W.adapt * .75 + (W.fill || 0);
+      for (const k in base) L[k].intensity = base[k] * p * W.lamp[k] * (W.dug[k] ?? 1) * W.dim;
+      bath.intensity = 5 * p * W.lamp.bath * W.dim; hemi.intensity = (.12 + .6 * p * W.dim * W.los) + W.flash * 2.2 + (1 - p) * W.adapt * .75 + (W.fill || 0);
       hemi.color.setHex(W.power ? 0xb3aa9c : 0x6f86b0);
-      fixtures.forEach((f, i) => { const q = p * W.lamp[['hall', 'kitchen', 'bath', 'bed'][i]]; f.material.color.setRGB(.05 + q, .05 + .8 * q, .05 + .58 * q); });
-      shade.material.emissive.setRGB(.17 * p, .24 * p, .12 * p); bs.material.emissive.setRGB(.5 * p, .3 * p, .12 * p);
+      fixtures.forEach((f, i) => { const o = ['hall', 'kitchen', 'bath', 'bed'][i], q = p * W.lamp[o] * (W.dug[o] ?? 1); f.material.color.setRGB(.05 + q, .05 + .8 * q, .05 + .58 * q); });
+      { const q = p * (W.dug.salon ?? 1); shade.material.emissive.setRGB(.17 * q, .24 * q, .12 * q); } bs.material.emissive.setRGB(.5 * p, .3 * p, .12 * p);
       L.street.intensity = 150 + W.flash * 500; lamp2.intensity = 120 * W.lamp2; sp2.material.opacity = .55 * W.lamp2; lh2.material.color.setRGB(.05 + .95 * W.lamp2, .05 + .65 * W.lamp2, .05 + .3 * W.lamp2);
       if (W.siren) { const s = Math.sin(t * 7) > 0; L.street.color.setHex(s ? 0x3b62ff : 0xff3428); } else L.street.color.setHex(0xffa24a);
       const tvp = W.tvOn && W.power ? 1 : 0, fl = .7 + .3 * Math.sin(t * 9) * Math.sin(t * 3.7);

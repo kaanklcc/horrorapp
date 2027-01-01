@@ -7,7 +7,7 @@
 | Linkteki yol | Buradaki yer |
 | --- | --- |
 | `index.html`, `style.css`, `js/` | `menu/` |
-| `kapida-biri-var/` | proje kökündeki `index.html`, `style.css`, `js/` |
+| `kapida-biri-var/` | proje kökündeki `index.html`, `style.css`, `js/`, `ses/` |
 | `tur-saati/` | `tur-saati/` |
 | `iki-kere/` | `iki-kere/` |
 

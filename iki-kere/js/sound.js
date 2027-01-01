@@ -1,4 +1,5 @@
-// Bütün sesler WebAudio ile üretilir, dosya yok. Kuru ses + yankı kanalı birlikte çalışır.
+// Sesler WebAudio ile üretilir; nefes, kapı ve ayak sesi gibi olanların yerine gercek.js gerçek kayıt çalar. Kuru ses + yankı kanalı birlikte çalışır.
+import { gercekSesler } from './gercek.js';
 const LV = 1.25, BG = .58; // BG: yağmur ve uğultunun payı
 export function buildSound() {
   let C = null, keep = null, out, bg, wet, rain, tv, tap, wind, dr, str, nb; const S = { ready: false, tension: 0, strings: 0, hush: 0, muted: false, beat: 0, focus: 0, onbeat: null, onhit: null }; let fg, fl, fp, zo, zg, zv, fn = 0, fi = 0, fOff = 0;
@@ -178,5 +179,5 @@ export function buildSound() {
     scared(v = 1) { for (let i = 0; i < 3; i++) noise(1200 + i * 160, .9, 'bandpass', .62 * v, .06, .07, 0, i * .17, .1); noise(2700, 1.2, 'bandpass', .2 * v, .05, .3, 0, .62, .1); noise(760, .8, 'bandpass', .75 * v, .05, .6, 0, .62, .12); },
     gasp() { noise(1500, .7, 'bandpass', .5, .05, .4, 0, 0, .2); noise(900, .7, 'bandpass', .4, .04, .5, 0, .5, .2); },
   });
-  return S;
+  return gercekSesler(S, () => ({ C, out, wet, bg }), { ton: 1, nef: 1.4, gic: .72 });
 }

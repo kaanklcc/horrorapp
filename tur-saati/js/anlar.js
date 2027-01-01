@@ -27,7 +27,7 @@ export const sandalye = () => { const de = kez(), P0 = cam.pos.clone(), c = W.ch
     a.s = s; const k = Math.min(1, Math.max(0, (s - .25) / .95)) ** 1.7, e = hiz((s - 1.34) / .16), z = kar(P0.z + 5.4, P0.z + .66, k), x = kar(-.1, P0.x, k), b = s > 1.2 ? hiz((s - 1.2) / .25) : 0; a.e = e; pl.on = true; pl.intensity = s < .25 ? 0 : 9 * (.65 + .35 * Math.sin(s * 47)) * (1 - .8 * e);
     c.position.set(x + .03 * Math.sin(s * 31) * (1 - b), 0, z); c.rotation.y = Math.PI + .06 * Math.sin(s * 19) * (1 - b); man.g.position.set(x, 0, z + .6 - .06 * e); if (s > 1.2) { man.run = man.walk = 0; } man.lean = .16 + .52 * e; man.dy = -.03 * e; man.light = kar(.35, .5, e) * (s > .25 ? 1 : 0); ek(-.1, .18, -.05, a.isik);
     cam.pos.set(P0.x, P0.y - .22 * b, P0.z - .2 * b); e > 0 ? (man.head.getWorldPosition(q), bak(q, .4)) : bak(q.set(x, kar(1.35, 1.05, k), z), .2); cam.fov += ((e ? 66 : 72) - cam.fov) * .2;
-    de(s, 0, () => snd.wheel(0, 1)); for (let i = 0; i < 6; i++) de(s, .3 + i * .15, () => { snd.boot(.6 + i * .14, 0); if (i % 2) snd.wheel(0, .7 + i * .1); }); de(s, 1.2, () => { snd.crash(1.4, 0); snd.dip(1); sars(.18); snd.gasp(); }); de(s, 1.36, () => { man.scream = 1; snd.scream(0, 1, true); snd.tiz(.8, 540, 1300, .6); sars(.12); }); },
+    de(s, 0, () => snd.wheel(0, 1)); for (let i = 0; i < 6; i++) de(s, .3 + i * .15, () => { snd.boot(.6 + i * .14, 0); if (i % 2) snd.wheel(0, .7 + i * .1); }); de(s, 1.2, () => { snd.crash(1.4, 0); snd.demir(1.1); snd.dip(1); sars(.18); snd.gasp(); }); de(s, 1.36, () => { man.scream = 1; snd.scream(0, 1, true); snd.tiz(.8, 540, 1300, .6); sars(.12); }); },
   bit() { W.setChair(C0.x, C0.z, r0); pl.intensity = 0; } }); };
 
 // On üçüncü yatak: tahta gibi dimdik kalkar, sonra üstüne eğilir
@@ -48,7 +48,7 @@ export const cek = () => { const de = kez(), P0 = cam.pos.clone(); return an('ce
 export const aralik = () => { const de = kez(), X0 = 26.832, Z = 14.8, d = .114; return an('aralik', { sn: 1.35, kes: 0, renk: 0xffc9a0, kur(a) { Object.assign(man, { light: .5, smile: 1, smileT: 1 }); a.p.set(27.5, 1.56, Z); a.yaw = -Math.PI / 2; a.isik = V(26.62, 1.72, Z - .24); },
   kare(s, a) {
     const c = hiz(s / .07), k = yum((s - .2) / 1); a.p.x = X0 + kar(.6, d * a.olc, c) + .004 * Math.abs(Math.sin(s * 29)); a.p.y = 1.565 - .006 * k; a.p.z = Z + .01 * Math.sin(s * 9); a.roll = 1.18 + .18 * k + titre(s, .03); if (s > .06) ez(d); bak(q.set(X0, 1.555, Z), .35); cam.fov += (62 - cam.fov) * .25;
-    de(s, .04, () => { man.scream = .8; snd.crash(1.2, 0); snd.clunk(1.3); snd.scream(0, .85); sars(.13); }); de(s, .3, () => { snd.nail(.2, .7); snd.kemik(3, 0, .8); });
+    de(s, .04, () => { man.scream = .8; snd.crash(1.2, 0); snd.demir(1); snd.clunk(1.3); snd.scream(0, .85); sars(.13); }); de(s, .3, () => { snd.cizik(.2, .7); snd.kemik(3, 0, .8); });
     for (const [i, z, y, t0] of [[0, -.035, 1.437, .22], [1, .03, 1.352, .4]]) if (s > t0) { const e = hiz((s - t0) / .1); koy(i, q.set(X0 + .055 + .14 * (1 - e) - .008 * Math.sin(s * 15 + i), y, Z + z), n.set(0, 1, 0), u.set(-1, 0, i ? -.12 : .12), { poz: 'kanca', dir: V(1, -.12, z), boy: .5, olc: .95 }); } } }); };
 
 // Anahtar deliği: koridor boş görünür, sonra bir göz bütün deliği kaplar

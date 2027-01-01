@@ -26,7 +26,7 @@ Kurye hikâyesi burada tamamen kapanır.
 Adını söylemek, yalnız olduğunu belli etmek, "babam içeride" yalanı ve kapıyı açmak, adamın sofradaki, delikteki ve günlükteki sözlerini değiştirir.
 
 ## Sonraya
-Seslendirme: bütün replikler tek yerden (`say`) geçiyor, ses dosyaları oraya bağlanır.
+Seslendirme yok: konuşma sözsüz mırıltı ve altyazı olarak kalır, oyun birçok dile çevrilecek. Nefes, kapı ve ayak sesleri gerçek kayıttır (`js/gercek.js`, `ses/kaynaklar.md`).
 
 ## Kovalama, kapı ve jumpscare (iki bölüm)
 - **Jumpscare:** Bölüm başına en çok dört tane, her biri yerine özgü. Hikâyenin içinde, iyi oynayan da görür. Bölüm 1: dolap kapağının sökülmesi, cama kafa atıp yüzünü bastırması, delikte dişler. Bölüm 2: merdiven düğmesinde eline kapanan ıslak el, delikten giren çatal, sofrada omzundan uzanan yüz. Sahneler `js/anlar.js` içinde.
@@ -40,3 +40,8 @@ Seslendirme: bütün replikler tek yerden (`say`) geçiyor, ses dosyaları oraya
 - **Son kapı (Bölüm 2):** Yüzüne kapatılır, üç vuruş tutulur.
 - **Bıçak:** Koşarken arkadan yetişirse bir kez kurtarır.
 - Yakalandıkça bir sonraki deneme biraz kolaylaşır. Kod: `js/kapi.js`.
+
+## Oyuncunun kararları (1 Ocak 2027)
+- **Mesajlaşma (`js/mesaj.js`):** Adam oyun boyunca yazar. Cevap verilir ya da susulur, süre dolunca susmuş sayılır, oyun durmaz. Verilen cevap `S.msj` içinde kalır: yalan söylersen önce orayı arar, doğruyu yazarsan yolunu kısaltır, hangi yalanı söylediğini sonra yüzüne vurur. Üstteki telefon düğmesi sesi kapatır. Ses açıksa saklanırken telefon çalar. Bütün metinler `MSJ` tablosunda durur, çeviri oradan yapılır.
+- **Işıklar (`js/ev.js`):** Salon, koridor ve mutfakta anahtar var. Işık yanan odada "Dışarıdan görünüyorsun" yazar. Karanlıkta adam cama yaklaşmaz ama oyuncu da az görür.
+- **Tuzak (`js/ev.js`):** Mutfaktaki iki bardak istenen yerde kırılır. Adam basınca ses gelir, yavaşlar; oyuncu kendi camına basarsa kendi sesi çıkar. Banyoda su açık bırakılırsa ses örter. Kırk altı saniyelik hazırlık süresi "Hazırım" ile erken biter.

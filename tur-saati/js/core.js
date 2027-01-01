@@ -23,6 +23,9 @@ export const W = buildWorld(), man = buildMan(W.scene, { coat: 0x6d7869, hood: f
 export const camera = new THREE.PerspectiveCamera(76, .5, .05, 60); camera.rotation.order = 'YXZ'; W.scene.add(camera);
 // El feneri: bekçinin asıl ışığı
 export const pl = new THREE.SpotLight(0xffe9c4, 0, 16, .6, 1, .75); pl.position.set(.1, -.1, .1); pl.target.position.set(0, -.16, -3); pl.castShadow = true; pl.shadow.mapSize.set(512, 512); pl.shadow.camera.near = .3; pl.shadow.bias = -.003; pl.shadow.normalBias = .02; camera.add(pl, pl.target);
+// Feneri oyuncu istediği an kapatır. Hikâye feneri yakınca (pl.on = true) oyuncunun kapattığı da açılmış olur
+export const fen = { kapali: false, b: 0, ac() { if (fen.kapali) { fen.kapali = false; fen.b = 0; snd.click(); } }, cevir() { if (fen.hazir()) { pl.on ? fen.kapali = true : pl.on = true; snd.click(); } }, hazir: () => !!F.go && !over && hand.has && !hid.spot && !F.push && $('phone').hidden && (can() || !!F.son) };
+{ let on = false; Object.defineProperty(pl, 'on', { get: () => on && !fen.kapali, set: v => { on = v; if (v) fen.kapali = false; } }); }
 // Oyuncunun kolları ve ışık yardımcıları
 export const el = buildArms(W.scene, camera), light = buildLight(W, man, [man, riza, nevin], camera);
 { const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), d = g.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); $('grain').style.backgroundImage = `url(${c.toDataURL()})`; }
@@ -145,7 +148,7 @@ export function masher(label) { const b = holder(label); b.className = 'mash'; b
 // Korkutucu eylem: ilerledikçe ağırlaşır, bırakınca geri çekilir. hnd: { a: 'R'|'L', put(kol, k), s, e, keep } elin uzandığı aralık; g: kaydırma yönü
 export async function dread(label, need, { to, look, tick, slip, track, at = [], fov = 15, hnd, g } = {}) {
   const HS = [].concat(hnd || []);
-  F.busy = true; F.dread = true; endStick(); await until(() => !cam.move); cam.turn = null; cam.lim = null; const p0 = cam.pos.clone(), y0 = cam.yaw, q0 = cam.pitch, end = to || p0, [ya, q1] = look ? aim(end, look) : [y0, q0], y1 = near(ya, y0), f0 = cam.fov, T0 = snd.tension, b = holder(...(g !== 't' ? [label, g] : y1 < y0 ? ['Sağa kaydır: ' + label, 'r'] : ['Sola kaydır: ' + label, 'l'])), left = at.slice(), arm = HS.map(h => el.on(el[h.a || 'R'], a => h.put(a, b._v), 7, 0, h.eb)); let v = 0, last = t, br = t + .8, was = false; snd.duck(.5, .3); snd.breath(true, .8);
+  F.busy = true; F.dread = true; fen.ac(); endStick(); await until(() => !cam.move); cam.turn = null; cam.lim = null; const p0 = cam.pos.clone(), y0 = cam.yaw, q0 = cam.pitch, end = to || p0, [ya, q1] = look ? aim(end, look) : [y0, q0], y1 = near(ya, y0), f0 = cam.fov, T0 = snd.tension, b = holder(...(g !== 't' ? [label, g] : y1 < y0 ? ['Sağa kaydır: ' + label, 'r'] : ['Sola kaydır: ' + label, 'l'])), left = at.slice(), arm = HS.map(h => el.on(el[h.a || 'R'], a => h.put(a, b._v), 7, 0, h.eb)); let v = 0, last = t, br = t + .8, was = false; snd.duck(.5, .3); snd.breath(true, .8);
   await until(() => {
     const dt = t - last; last = t; if (slip && was && !b._on && v > need * .12 && v < need) slip(); was = b._on; if (g && b._on && t - b._m > 2.4) b._k = Math.max(b._k, b._v + .05); v = clamp(b._on ? Math.min(v + dt * (1.12 - .42 * v / need), Math.max(b._k * need, v - dt * .45)) : v - dt * .45, 0, need); const k = b._v = v / need, e = k * k * (3 - 2 * k); snd.focus = .35 + .65 * k; snd.tension = Math.max(T0, .55 + .45 * k); snd.strings = .16 + .85 * k * k; $('dread').style.opacity = .25 + .55 * k; cam.fov = f0 - fov * e; cam.shake = Math.max(cam.shake, calm ? 0 : .0045 * k);
     cam.pos.lerpVectors(p0, end, e); if (track) { const [a, q] = aim(cam.pos, look), m = Math.min(1, k * 2.2), g = m * m * (3 - 2 * m); cam.yaw = y0 + (near(a, y0) - y0) * g; cam.pitch = q0 + (q - q0) * g; } else { cam.yaw = y0 + (y1 - y0) * e; cam.pitch = q0 + (q1 - q0) * e; } if (t > br) { br = t + 2.3 - 1.1 * k; snd.scared(.35 + .55 * k); } while (left.length && k >= left[0][0]) left.shift()[1](); tick?.(e, k); arm.forEach((a, i) => { const h = HS[i], s = h.s ?? .15; a.drive = clamp((k - s) / ((h.e ?? .6) - s), 0, 1) * (h.r ? 1 - clamp((k - h.r[0]) / (h.r[1] - h.r[0]), 0, 1) : 1); }); b.firstElementChild.style.transform = `scaleX(${k})`; return k >= 1;
@@ -157,15 +160,15 @@ export function card(html, solid, son) { const c = $('card'); c.hidden = false; 
 
 // Eylem düğmeleri, eşya işaretleri ve ipucu oku
 const pool = [], pv = V(); let actKey = '', edgeP = null;
-const reach = a => (!a.r || a.r === room(cam.pos)) && near2(a.p, a.d) && (facing(a.p, .35) || near2(a.p, .6));
+const reach = a => (!a.r || a.r === room(cam.pos)) && near2(a.p, a.d) && (a.yan || facing(a.p, .35) || near2(a.p, .6));
 function route(a, b) { if (a === b) return b; const q = [[a]], seen = { [a]: 1 }; while (q.length) { const p = q.shift(), l = p.at(-1); if (l === b) return p[1]; for (const n of N[l].to) if (!seen[n]) { seen[n] = 1; q.push([...p, n]); } } }
 function nearest() { const q = room(cam.pos); let b = 'c1', d = 99; for (const k in N) if (room(N[k].p) === q) { const e = Math.hypot(N[k].p.x - cam.pos.x, N[k].p.z - cam.pos.z); if (e < d) { d = e; b = k; } } return b; }
 function hint() { if (!goalNode) return null; const q = room(cam.pos); if (room(N[goalNode].p) === q) return (ACT.find(a => a.go && a.r === q && a.on() && !String(a.go).startsWith('pick')) || N[goalNode]).p; const a = nearest(), n = route(a, goalNode); return near2(N[a].p, .8) || room(N[n].p) === q ? N[n].p : N[a].p; }
 function spots() {
-  const ok = can(), w = stage.clientWidth, h = stage.clientHeight, q = room(cam.pos), marks = []; $('row').hidden = !ok; if (!ok && stick.id != null) endStick(); if (ok && tut && stick.id == null) geriTut();
+  const ok = can(), w = stage.clientWidth, h = stage.clientHeight, q = room(cam.pos), marks = []; $('row').hidden = !ok; fenCiz(); if (!ok && stick.id != null) endStick(); if (ok && tut && stick.id == null) geriTut();
   const acts = ok ? ACT.filter(a => a.on() && reach(a)).sort((a, b) => !!a.go - !!b.go) : [], lab = a => typeof a.l === 'function' ? a.l() : a.l, key = acts.map(lab).join('|');
-  if (key !== actKey) { actKey = key; $('acts').replaceChildren(...acts.map(a => { const b = document.createElement('button'); b.textContent = lab(a); if (a.go) b.className = 'goal'; press(b, () => { if (!can() || !a.on()) return; a.do ? a.do() : (snd.click(), emit(a.go)); }); return b; })); }
-  if (ok) for (const a of ACT) if (!a.mute && a.on() && (a.r === q || (!a.r && near2(a.p, 2))) && (a.go || near2(a.p, a.iz ? 3.2 : 2.6))) marks.push([a.p, !!a.go, 0, a.iz]);
+  if (key !== actKey) { actKey = key; $('acts').replaceChildren(...acts.map(a => { const b = document.createElement('button'); b.textContent = lab(a); if (a.go || a.uz) b.className = 'goal'; press(b, () => { if (!can() || !a.on()) return; a.do ? a.do() : (snd.click(), emit(a.go)); }); return b; })); }
+  if (ok) for (const a of ACT) if (!a.mute && a.on() && (a.r === q || (!a.r && near2(a.p, 2))) && (a.go || near2(a.p, a.uz || (a.iz ? 3.2 : 2.6)))) marks.push([a.p, !!a.go, 0, a.iz]);
   let edge = 0; const hp = ok && (F.run || t > hintT) ? hint() : null; if (hp && !marks.some(m => m[0] === hp)) marks.push([V(hp.x, 1.2, hp.z), true, 1]);
   marks.forEach(([p, g, far, iz], i) => {
     let b = pool[i]; if (!b) { b = pool[i] = document.createElement('i'); $('spots').append(b); }
@@ -176,6 +179,9 @@ function spots() {
   const e = $('edge'); e.hidden = !edge; if (edge) e.className = edge > 0 ? 'r' : 'l';
 }
 press($('edge'), () => edgeP && turnTo(edgeP, .5));
+// Fener düğmesi: hep aynı yerde, acil durumda büyüyüp kızarır
+let fk0 = ''; function fenCiz() { const b = $('fener'), h = fen.hazir(), k = !h ? '-' : (pl.on ? 'on' : '') + (F.son ? ' acil' : F.uyar && pl.on ? ' uyar' : ''); if (k === fk0) return; fk0 = k; b.hidden = !h; b.className = h ? k : ''; b.setAttribute('aria-pressed', h && pl.on); $('row').className = h ? 'fen' : ''; $('low').className = h && F.son ? 'son' : ''; }
+press($('fener'), () => fen.cevir());
 
 // Yürüme çubuğu
 const sb = $('stick'), kn = sb.firstElementChild; function endStick() { stick.x = stick.y = 0; stick.id = null; kn.style.transform = ''; }
@@ -191,7 +197,7 @@ $('c').addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.cli
 $('c').addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.d += Math.abs(dx) + Math.abs(dy); if (drag.d > 6) { if (!cam.move) cam.turn = null; look(dx, dy); } });
 for (const n of ['pointerup', 'pointercancel']) $('c').addEventListener(n, e => { if (!drag || e.pointerId !== drag.id) return; if (drag.d < 8) skip++; drag = null; });
 function look(dx, dy) { cam.lk = t; const k = 2.5 * [.62, 1, 1.5][AY.look] / stage.clientWidth; cam.yaw -= dx * k; cam.pitch = clamp(cam.pitch - dy * k, -1.1, .9); }
-const keys = {}; addEventListener('keydown', e => { keys[e.key] = 1; if (e.key === ' ' && hid.spot) { e.preventDefault(); hid.on = true; } if (e.key === ' ' && !$('hold').hidden && !e.repeat && document.activeElement !== $('hold')) { e.preventDefault(); $('hold')._set?.(true); } if (e.key === 'q' || e.key === 'Q') cam.back = true; if (/^[1-4]$/.test(e.key)) ch.children[e.key - 1]?.click(); if (e.key === 'e' || e.key === 'E') $('acts').lastElementChild?.click(); }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; }); addEventListener('keyup', e => { keys[e.key] = 0; if (e.key === ' ') { hid.on = false; $('hold')._set?.(false); } if (e.key === 'q' || e.key === 'Q') cam.back = false; });
+const keys = {}; addEventListener('keydown', e => { keys[e.key] = 1; if (e.key === ' ' && hid.spot) { e.preventDefault(); hid.on = true; } if (e.key === ' ' && !$('hold').hidden && !e.repeat && document.activeElement !== $('hold')) { e.preventDefault(); $('hold')._set?.(true); } if (e.key === 'q' || e.key === 'Q') cam.back = true; if ((e.key === 'f' || e.key === 'F') && !e.repeat) fen.cevir(); if (/^[1-4]$/.test(e.key)) ch.children[e.key - 1]?.click(); if (e.key === 'e' || e.key === 'E') $('acts').lastElementChild?.click(); }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; }); addEventListener('keyup', e => { keys[e.key] = 0; if (e.key === ' ') { hid.on = false; $('hold')._set?.(false); } if (e.key === 'q' || e.key === 'Q') cam.back = false; });
 { const b = $('back'); b.onpointerdown = e => { cam.back = true; b.className = 'on'; b.setPointerCapture?.(e.pointerId); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { cam.back = false; b.className = ''; }; }
 sesDugmesi($('snd'), snd, AY); cikis($('pause'));
 export { endStick };
@@ -304,7 +310,9 @@ function tick(dt) {
   if (cam.lim && !cam.turn) { cam.yaw = clamp(cam.yaw, cam.by - cam.lim[0], cam.by + cam.lim[0]); cam.pitch = clamp(cam.pitch, cam.bp - cam.lim[1], cam.bp + cam.lim[1]); }
   cam.shake *= Math.exp(-dt * 5); const j = cam.shake; camera.position.copy(cam.pos); camera.position.y += bob + (calm ? 0 : Math.sin(t * 1.3) * .004); { const run = !!F.chase && F.go && !over; $('back').hidden = !run || !can(); cam.bk += ((run && cam.back && can() ? 1 : 0) - cam.bk) * Math.min(1, dt * 14); if (cam.bk < .002) cam.bk = 0; } camera.rotation.set(cam.pitch + (Math.random() - .5) * j, cam.yaw + cam.bk * Math.PI + (Math.random() - .5) * j, 0);
   if (camera.fov !== cam.fov) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); light.update(dt, t, cam);
-  W.adapt += ((!W.power && !pl.on ? 1 : hid.spot ? .8 : 0) - W.adapt) * Math.min(1, dt * .6);
+  W.adapt += ((!W.power && !pl.on ? 1 : hid.spot ? .8 : 0) - W.adapt) * Math.min(1, dt * .6); W.goz = (W.goz || 0) + ((fen.kapali && !hid.spot ? .16 : 0) - (W.goz || 0)) * Math.min(1, dt * (fen.kapali ? .9 : 5));
+  // Sahne başlarken fener kapalı kalmışsa eli kendiliğinden yakar; karanlıkta kalınması gereken yerde F.kara
+  fen.b = fen.kapali && F.busy && F.go && !F.kara && !hid.spot && !over ? fen.b + dt : 0; if (fen.b > .3) fen.ac();
   pl.intensity += ((pl.on && F.go ? 13 * (F.close || light.k * (hand.kT ? .72 : 1)) : 0) - pl.intensity) * Math.min(1, dt * (pl.on ? 7 : 26)); pl.shadow.autoUpdate = pl.intensity > .5; W.moonTo(cam.pos); stealth(dt); G.tick?.(dt);
   held.visible = !!F.go && !over && !hid.spot && hand.has && $('phone').hidden; hand.k += (hand.kT - hand.k) * Math.min(1, dt * 7);
   // Biri konuşurken ya da sağ el başka işteyken saat aşağı iner, yazının önünü kapatmaz
@@ -333,7 +341,7 @@ function frame(ms) {
   if (raw < 130 && ++frames > 40) { slow = slow * .95 + raw * .05; if (slow > 42 && ratio > 1) { ratio = Math.max(1, ratio * .85); slow = 18; frames = 0; resize(); } } // yavaş telefonda çözünürlüğü düşür
 }
 // Test için: game.ff(sn) zamanı ileri sarar, arayüzü de günceller
-export const game = window.game = { get S() { return S; }, F, W, man, riza, nevin, cam, hid, el, light, AY, pause, hold: pause, get halt() { return halt; }, N, ACT, HIDE, snd, stick, G, emit, put, route, nearest, hint, room, look, can, pl, hand, get goalNode() { return goalNode; }, get t() { return t; }, get over() { return over; }, pause: false, info: renderer.info, ui: spots, render() { spots(); renderer.render(W.scene, camera); }, kapat() { halt = true; renderer.dispose(); renderer.forceContextLoss(); }, async ff(s) { for (let i = 0; i < s * 20; i++) { tick(.05); for (let k = 0; k < 6; k++) await null; } spots(); } };
+export const game = window.game = { get S() { return S; }, F, W, man, riza, nevin, cam, hid, fen, el, light, AY, pause, hold: pause, get halt() { return halt; }, N, ACT, HIDE, snd, stick, G, emit, put, route, nearest, hint, room, look, can, pl, hand, get goalNode() { return goalNode; }, get t() { return t; }, get over() { return over; }, pause: false, info: renderer.info, ui: spots, render() { spots(); renderer.render(W.scene, camera); }, kapat() { halt = true; renderer.dispose(); renderer.forceContextLoss(); }, async ff(s) { for (let i = 0; i < s * 20; i++) { tick(.05); for (let k = 0; k < 6; k++) await null; } spots(); } };
 // Açılışta her malzeme ve doku bir kez hazırlanır, oyun sırasında takılma olmaz
 export async function warm() {
   const off = [], cull = []; W.scene.traverse(o => { if (!o.visible) { off.push(o); o.visible = true; } if (o.isMesh && o.frustumCulled) { cull.push(o); o.frustumCulled = false; } });

@@ -9,7 +9,7 @@ const kez = () => { const L = new Set(); return (s, t, f) => { const k = t + '' 
 // 1. bölüm, açılış: yatağın kenarından önce eli iner, sonra başı ters sarkar
 export const yatakBasi = () => { const de = kez(), P = V(3.33, .25, 6.1); return an('yatak', { m: cin, sn: 1.75, renk: 0xd6dbe2, kur(a) { Object.assign(cin, { light: .5, smile: .1, smileT: .1 }); a.p.set(P.x, 1.2, P.z); a.roll = Math.PI; a.iy = .2; a.iz = .34; },
   kare(s, a) {
-    de(s, 0, () => { snd.springs(.1, .7); }); de(s, .2, () => { snd.bare(1.3, .2); sars(.05); }); de(s, .8, () => { snd.kemik(5, 0, 1); snd.tiz(1, 900, 1500, .8); snd.slam(1.1); snd.scream(0, .7); sars(.14); cin.scream = 1; cin.smileT = 1; });
+    de(s, 0, () => { snd.springs(.1, .7); }); de(s, .2, () => { snd.bare(1.3, .2); sars(.05); }); de(s, .8, () => { snd.kemik(5, 0, 1); snd.tiz(1, 900, 1500, .8); snd.demir(.9); snd.slam(1.1); snd.scream(0, .7); sars(.14); cin.scream = 1; cin.smileT = 1; });
     const e = hiz(s / .2); koy(0, q.set(3.5, .006 + .42 * (1 - e), 6.24), UP, n.set(.1, 0, 1), { poz: 'sal', dir: V(-.05, 1, -.22), boy: .5 }); const k = hiz((s - .8) / .1), sal = Math.exp(-Math.max(0, s - .9) * 3.4) * Math.sin((s - .9) * 13);
     a.p.y = kar(1.1, P.y, k) + .02 * sal * k; a.p.z = P.z + .1 * yum((s - 1.05) / .6); a.yaw = Math.atan2(cam.pos.x - a.p.x, cam.pos.z - a.p.z) + titre(s, .05) * k; a.roll = Math.PI + .16 * sal * k + titre(s + 1, .04) * k; bak(s < .8 ? q.set(3.5, .1, 6.2) : a.p, s < .8 ? .12 : .35); cam.fov += ((s < .8 ? 70 : 56) - cam.fov) * .2; } }); };
 
@@ -24,7 +24,7 @@ export const aralik = () => { const de = kez(); return an('aralik', { m: yenge, 
 export const camYuz = () => { const de = kez(), G = 5.62, Z = 5.565; return an('cam', { m: cin, sn: 2.3, kes: .35, renk: 0xb9cde0, kur(a) { Object.assign(cin, { light: .34, smile: .5, smileT: .35 }); a.x0 = cam.pos.x; a.p.set(6.1, 1.36, Z); a.yaw = -Math.PI / 2; a.ix = -.24; a.iy = .1; a.iz = .17; },
   kare(s, a) {
     cam.pos.x = a.x0 - .1 * hiz((s - .06) / .3); const c = hiz(s / .07), kay = yum((s - .5) / 1.8), d = kar(.108, .08, yum((s - .07) / .3)); a.p.x = s < .07 ? kar(6.1, G + .115, c) : G + d * a.olc; a.p.y = 1.34 - .055 * kay; a.p.z = Z + .012 * Math.sin(s * 5); a.roll = .1 + .16 * kay + titre(s, .012);
-    de(s, .05, () => { snd.camYuz(1.4); sars(.13); cin.scream = .75; }); if (s >= .07) ez(d); de(s, .34, () => { snd.palm(.3, 1.2); sars(.07); }); de(s, .52, () => { snd.palm(-.3, 1.3); sars(.07); snd.scream(0, .75); }); de(s, 1.2, () => { snd.nail(0, .5); snd.mbreath(1, 0); });
+    de(s, .05, () => { snd.camYuz(1.4); sars(.13); cin.scream = .75; }); if (s >= .07) ez(d); de(s, .34, () => { snd.palm(.3, 1.2); sars(.07); }); de(s, .52, () => { snd.palm(-.3, 1.3); sars(.07); snd.scream(0, .75); }); de(s, 1.2, () => { snd.cizik(0, .5); snd.mbreath(1, 0); });
     for (const [i, t0, z, y] of [[0, .34, .125, 1.36], [1, .52, -.125, 1.44]]) if (s > t0 - .06) { const e = hiz((s - t0 + .06) / .06); koy(i, q.set(G + .006 + .2 * (1 - e), y - .1 * kay, Z + z), n.set(1, 0, 0), V(0, 1, z * -.8), { dir: V(.6, -1, z * 1.6), boy: .4, olc: 1.05 }); }
     bugu.visible = true; bugu.position.set(G - .012, a.p.y - .1, a.p.z); bugu.rotation.set(0, -Math.PI / 2, s); bugu.scale.setScalar(.12 + .24 * yum((s - .3) / 1.6)); bugu.material.opacity = .55 * yum((s - .25) / 1) * (.75 + .25 * Math.sin(s * 7)); bak(q.set(G, a.p.y - .01, a.p.z), .3); cam.fov += (54 - cam.fov) * .25; } }); };
 

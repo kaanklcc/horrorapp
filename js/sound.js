@@ -1,4 +1,5 @@
-// Bütün sesler WebAudio ile üretilir, dosya yok. Kuru ses + yankı kanalı birlikte çalışır.
+// Sesler WebAudio ile üretilir; nefes, kapı ve ayak sesi gibi olanların yerine gercek.js gerçek kayıt çalar. Kuru ses + yankı kanalı birlikte çalışır.
+import { gercekSesler } from './gercek.js';
 const LV = 1.25, BG = .58; // BG: yağmur ve uğultunun payı
 export function buildSound() {
   let C = null, keep = null, out, bg, wet, rain, tv, tap, wind, dr, str, nb; const S = { ready: false, tension: 0, strings: 0, hush: 0, muted: false, beat: 0, focus: 0, onbeat: null };
@@ -105,6 +106,8 @@ export function buildSound() {
     scream(pan = 0, v = 1, low) { if (!C) return; v *= 3.4; duck(1.8, .06); S.onhit?.(.5); const m = low ? .55 : 1; for (const [r, a] of [[1, .5], [1.503, .22], [2.01, .2]]) { tone(620 * m * r, 'sawtooth', v * a, .05, .3, pan, 0, 1080 * m * r, .8, 2700); tone(1080 * m * r, 'sawtooth', v * a, .02, .42, pan, .27, 820 * m * r, .8, 2700); } noise(1700 * m, 1.2, 'bandpass', v * .7, .05, .6, pan, 0, .8, 2500 * m); noise(300, .7, 'lowpass', v * 1.3, .002, .16, pan, .72, .8); tone(74, 'sine', v, .002, .3, pan, .72, 36, .7); },
     drum(v = 1) { tone(62, 'sine', 1.1 * v, .002, .22, 0, 0, 30, .3); noise(210, .8, 'lowpass', 1.2 * v, .002, .12, 0, 0, .4); tone(70, 'sine', .7 * v, .002, .16, 0, .17, 34, .3); [233, 247, 370].forEach((f, i) => tone(f, 'sawtooth', .1 * v, .01, .3, (i - 1) * .6, 0, f * 1.03, .5, 2200)); },
     clunk(v = 1, pan = 0) { duck(1, .1); noise(700, .8, 'bandpass', 1.6 * v, .001, .06, pan, 0, .8); tone(86, 'sine', 1.1 * v, .002, .4, pan, 0, 40, .8); modal([[430, .9, .4], [910, .7, .3], [1730, .5, .2]], .6 * v, pan, 0, .9); },
+    // Cama basan ayak: kısa, tiz, üst üste çatırtı
+    citir(pan = 0, v = 1) { duck(.9, .2); for (let i = 0; i < 9; i++) { const d = i * .045 + rnd(0, .05), q = v * rnd(.35, 1); noise(rnd(3800, 7600), 2.4, 'bandpass', q * 1.3, .001, rnd(.014, .04), pan, d, .35); if (i % 2) tone(rnd(2600, 5200), 'sine', q * .11, .001, .09, pan, d, 0, .4); } noise(900, .9, 'bandpass', v * .8, .002, .07, pan, 0, .3); },
     crash(v = 1, pan = 0) { duck(1.4, .08); for (let i = 0; i < 7; i++) { modal(METAL, v * rnd(.4, .9), pan, i * rnd(.04, .1), .7, .15); noise(rnd(500, 1800), 1, 'bandpass', v * rnd(.5, 1.1), .001, .06, pan, i * .07, .6); } tone(80, 'sine', v, .002, .3, pan, 0, 40, .5); },
     // Duvar arkasından konuşma: söz seçilmez, sesli harflerin tınısı ve cümlenin ezgisi duyulur
     talk(text, pan = 0, v = .8, kind = 'man', shout = 0) {
@@ -127,5 +130,5 @@ export function buildSound() {
     scared(v = 1) { for (let i = 0; i < 3; i++) noise(1200 + i * 160, .9, 'bandpass', .62 * v, .06, .07, 0, i * .17, .1); noise(2700, 1.2, 'bandpass', .2 * v, .05, .3, 0, .62, .1); noise(760, .8, 'bandpass', .75 * v, .05, .6, 0, .62, .12); },
     gasp() { noise(1500, .7, 'bandpass', .5, .05, .4, 0, 0, .2); noise(900, .7, 'bandpass', .4, .04, .5, 0, .5, .2); },
   });
-  return S;
+  return gercekSesler(S, () => ({ C, out, wet, bg }), { ton: .74, nef: .9 });
 }

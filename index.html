@@ -18,6 +18,7 @@
 <link rel="modulepreload" href="js/bolum2.js">
 <link rel="modulepreload" href="js/bulanik.js">
 <link rel="modulepreload" href="js/el.js">
+<link rel="modulepreload" href="js/ev.js">
 <link rel="modulepreload" href="js/izler.js">
 <link rel="modulepreload" href="js/kanat.js">
 <link rel="modulepreload" href="js/kapi.js">
@@ -25,6 +26,7 @@
 <link rel="modulepreload" href="js/korku.js">
 <link rel="modulepreload" href="js/main.js">
 <link rel="modulepreload" href="js/man.js">
+<link rel="modulepreload" href="js/mesaj.js">
 <link rel="modulepreload" href="js/sound.js">
 <link rel="modulepreload" href="js/world.js">
 </head>
@@ -32,10 +34,14 @@
 <main id="stage">
   <canvas id="c" aria-label="Oyun görüntüsü"></canvas>
   <div id="grain"></div><div id="vig"></div><div id="peep" hidden></div><div id="red"></div><div id="dread"></div>
-  <div id="spots"></div>
+  <div id="spots"></div><i id="kulak" hidden></i>
   <button id="edge" hidden aria-label="Hedefe dön"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <header id="top"><p id="goal" aria-live="polite"></p><div id="tools"><button id="snd" aria-label="Sesi kapat">Ses açık</button><button id="pz" aria-label="Duraklat"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4v16M17 4v16" fill="none" stroke="currentColor" stroke-width="4"/></svg></button></div></header>
-  <p id="toast" role="status"></p>
+  <header id="top"><p id="goal" aria-live="polite"></p><div id="tools"><button id="sus" hidden aria-pressed="false" aria-label="Telefonu sessize al"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="t" d="M4 9v6M20 9v6M1.5 11v2M22.5 11v2"/><path class="k" d="M4 21L20 3"/></svg></button><button id="snd" aria-label="Sesi kapat">Ses açık</button><button id="pz" aria-label="Duraklat"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4v16M17 4v16" fill="none" stroke="currentColor" stroke-width="4"/></svg></button></div></header>
+  <div id="ust">
+    <p id="goz" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>Dışarıdan görünüyorsun</p>
+    <div id="msg" role="log" hidden><p class="kim">Bilinmeyen numara</p><div class="ic"></div><div class="cev"></div><i></i></div>
+    <p id="toast" role="status"></p>
+  </div>
   <section id="low">
     <p id="sub" aria-live="polite"></p>
     <div id="timer" hidden><i></i></div>

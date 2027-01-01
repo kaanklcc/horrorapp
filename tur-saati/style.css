@@ -75,3 +75,15 @@ button:focus-visible{outline:3px solid var(--sod);outline-offset:3px}
 #sub.old{color:#e6b8b0}#sub.riza{color:#b9d6a6}
 .paper .hd{font-size:22px;margin-bottom:8px}.paper .tr{display:grid;grid-template-columns:26px 1fr;align-items:center;margin:0 0 5px;font-size:25px}.paper .tr svg{display:block;width:100%}.paper .lg{font-size:18px;display:flex;align-items:center;gap:6px;margin-top:12px}.paper .lg i{width:13px;height:13px;border-radius:50%;background:#241a10;display:inline-block}.paper .lg i.r{background:#a3211a;margin-left:12px}
 @media(prefers-reduced-motion:reduce){#pop.go{animation-duration:.6s}}
+
+/* Fener düğmesi: hep sağ altta; adam gelirken bütün satırı kaplar */
+#sag{display:flex;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:none}#row.fen #sag{padding-bottom:71px}#back{position:static}
+#fener{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:62px;height:62px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:50%;pointer-events:auto;border:2px solid rgba(241,236,224,.34);background:rgba(8,10,12,.62);color:#b9b4a6}#fener span{display:none}#fener .isin{opacity:0}#fener .dgm{stroke:#14171a}
+#fener.on{color:#17120c;background:var(--sod);border-color:var(--sod)}#fener.on .isin{opacity:1}#fener.uyar{background:#e2462f;border-color:#e2462f;color:#fff;animation:p2 .8s infinite}@keyframes p2{50%{box-shadow:0 0 0 10px rgba(226,70,47,.3)}}
+#fener.acil{left:16px;width:auto;height:76px;border-radius:5px;border:0;background:#e2462f;color:#fff;font-weight:800;font-size:25px;animation:sh .12s infinite}#fener.acil span{display:inline}#low.son{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+/* Sayıyı oyuncu yazar */
+.say{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px;margin:6px 0 4px}.say b{text-align:center;font-weight:800;font-size:72px;line-height:1;font-variant-numeric:tabular-nums}.say button,.dev .say button,#choices .say button{display:grid;place-items:center;width:64px;min-height:64px;margin:0;padding:0;border-radius:50%;font-weight:800;font-size:40px;line-height:1;text-align:center}
+.paper .say button{background:none;border:3px solid #241a10;color:#241a10}#choices .say{pointer-events:auto;background:rgba(8,10,12,.72);border-radius:8px;padding:8px 12px;margin:0}#choices .say b{color:#f1ece0}#choices .tam{text-align:center;background:var(--sod)}
+.paper s{color:#a3211a;text-decoration-thickness:4px}.paper .kir{color:#a3211a}
+#pop{font-size:66px}
+@media(prefers-reduced-motion:reduce){#fener.uyar,#fener.acil{animation:none}}

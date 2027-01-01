@@ -34,4 +34,4 @@ Köy evi, bir çocuk, anne ve baba. Kural: "Gece adını duyarsan cevap verme. B
 - **Oda kapıları:** Girerken elle itilir, çıkarken çubuk geri çekilerek açılır. Bırakınca kapı olduğu yerde kalır.
 
 ## Ayarlar
-1. bölümün kovalama hızı ve gecikme payı: `js/bolum1.js` içinde `tick1` ve `kac`. Kapı boğuşması: `js/core.js` içinde `shove` ve `rams`. Sesler: `js/sound.js`. Gerçek seslendirme sonradan `talk` yerine bağlanır.
+1. bölümün kovalama hızı ve gecikme payı: `js/bolum1.js` içinde `tick1` ve `kac`. Kapı boğuşması: `js/core.js` içinde `shove` ve `rams`. Sesler: `js/sound.js`. Konuşma sözsüz mırıltı olarak kalır (`talk`), seslendirme yapılmayacak. Gerçek kayıtlar: `js/gercek.js`, `ses/kaynaklar.md`.

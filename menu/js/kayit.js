@@ -1,7 +1,7 @@
 // Hikâyeler, kayıtlar ve ayarlar. Her oyun kendi kaydını tutar; menü yalnızca okur.
 export const OYUN = [
-  { id: 'kurye', yol: 'kapida-biri-var/', ad: ['Kapıda', 'Biri Var'], kanca: 'Yemek söylemedin. Kapıdaki kurye evde kaç kişi olduğunu soruyor.', bolum: [{ ad: 'Kurye', dk: 10 }, { ad: 'Alt Kat', dk: 9 }], iz: 7, son: 2, ipucu: ['Kapı deliğinden bak. Hemen açma.', 'Ona ne söylersen aklında tutar.', 'Saklanınca nefesini tut.'] },
-  { id: 'tur', yol: 'tur-saati/', ad: ['Tur', 'Saati'], kanca: 'Huzurevinde on iki kişi uyuyor. Sen on\u00a0üç sayıyorsun.', bolum: [{ ad: 'On Üçüncü Yatak', dk: 14 }, { ad: 'Yedinci Anahtar', dk: 14 }], iz: 7, son: 2, ipucu: ['Sayı on iki olmalı.', 'Uyuyor gibi yaparken gözünü açma.', 'Koridorda yalnız yürümüyorsun.'] },
+  { id: 'kurye', yol: 'kapida-biri-var/', ad: ['Kapıda', 'Biri Var'], kanca: 'Yemek söylemedin. Kapıdaki kurye evde kaç kişi olduğunu soruyor.', bolum: [{ ad: 'Kurye', dk: 11 }, { ad: 'Alt Kat', dk: 9 }], iz: 7, son: 2, ipucu: ['Kapı deliğinden bak. Hemen açma.', 'Ona ne yazarsan aklında tutar.', 'Işık yanan odada dışarıdan görünürsün.', 'Saklanınca nefesini tut.'] },
+  { id: 'tur', yol: 'tur-saati/', ad: ['Tur', 'Saati'], kanca: 'Huzurevinde on iki kişi uyuyor. Sen on\u00a0üç sayıyorsun.', bolum: [{ ad: 'On Üçüncü Yatak', dk: 16 }, { ad: 'Yedinci Anahtar', dk: 14 }], iz: 7, son: 2, ipucu: ['Sayı on iki olmalı.', 'Uyuyor gibi yaparken gözünü açma.', 'Fenerin yanıyorsa seni görür.', 'Aynı zile ikinci kez kanmaz.'] },
   { id: 'koy', yol: 'iki-kere/', ad: ['İki Kere', 'Çağırırsa'], kanca: 'Gece adını duyarsan cevap verme. Annenin sesi olsa bile.', bolum: [{ ad: 'Cevap Verme', dk: 8 }, { ad: 'Gelin Alma', dk: 10 }], iz: 7, son: 2, ipucu: ['Annen seni iki kere çağırmaz.', 'Yüzüne değil, ayaklarına bak.', 'Davul susunca gözlerini açarlar.', 'Eve girene kadar arkana bakma.'] },
 ];
 export const tamAd = o => o.ad.join(' ');

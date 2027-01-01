@@ -18,4 +18,4 @@ export function sesDugmesi(el, snd, AY) {
   el.onclick = () => { snd.mute(!snd.muted); if (m) { AY.ses = snd.muted ? 0 : 1; m.sesYaz(!snd.muted); } yaz(); }; if (m?.sessiz) { snd.mute(true); yaz(); }
 }
 // Menüden gelindi: başlık kartı yok, sahne hazır olunca seçilen bölüm başlar
-export async function basla(snd, f) { const $ = id => document.getElementById(id); $('card').hidden = true; $('fade').style.opacity = 1; m.yukle(.97); await m.hazir(); snd.start(m.ses(), true); f(m.git); }
+export async function basla(snd, f) { const $ = id => document.getElementById(id); $('card').hidden = true; $('fade').style.opacity = 1; m.yukle(.97); await Promise.race([snd.indi, new Promise(r => setTimeout(r, 6000))]); await m.hazir(); snd.start(m.ses(), true); f(m.git); }
