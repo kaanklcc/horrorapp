@@ -118,6 +118,7 @@ export function limit(y, p) { const T = cam.turn; cam.lim = [y, p]; cam.by = T ?
 // Öbür parmak çubuktayken tarayıcı "click" üretmez; bu yüzden parmak kalkınca çalışır. detail 0: klavye ve test
 export function press(b, fn) { b.onpointerup = e => { const r = b.getBoundingClientRect(); if (e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12) fn(); }; b.onclick = e => { if (!e.detail) fn(); }; }
 export const goalEl = $('goal'), sub = $('sub'), ch = $('choices'); let goalNode = null, skip = 0;
+new ResizeObserver(() => { const h = goalEl.offsetHeight; $('cnt').style.top = Math.max(48, h + 13) + 'px'; $('toast').style.top = Math.max(80, h + 45) + 'px'; }).observe(goalEl); // uzun görev iki satır olunca sayaç altına iner
 let hintT = 0; export function goal(text, node = null) { goalEl.textContent = tr(text); if (node !== goalNode) hintT = t + 9; goalNode = node; }
 export const count = s => { $('cnt').textContent = s; };
 export async function say(text, who = 'man', hold = 0) { text = tr(text);

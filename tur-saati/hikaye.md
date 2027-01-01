@@ -64,9 +64,7 @@ Gece bekçisi, huzurevi, tek gece, iki bölüm. "Tur Saati" ile "On Üçüncü Y
 - **Menü:** Duraklat, bakış hızı, ışık, titreşim. Uygulama arka plana geçince oyun kendiliğinden durur.
 
 ## Oyuncunun kararları (1 Ocak 2027)
-- **Sayım (`js/sayim.js`):** Ekranda sayı yazmaz. Bakılan yatakta yalnızca onay işareti çıkar, oyuncu sayıyı aklında tutar. 01.00 turunun sayısını deftere, 02.00 turununkini telefonda müdüre kendi girer. Yanlış girerse kapının arkasından "Yanlış saydın" denir, defterdeki sayı çizilip düzeltilir, koridorda adam yüzüne vurur. On üçüncüyü söylemezse yataktan "Beni saymadın" sesi gelir.
-- **Sayarken yer değiştirenler:** Oda 2'de Cemile Hanım'ın yatağı önce boştur. Oda 4'te Güler Hanım sen bakmazken on üçüncü yatağa geçer: yatak sayan on üç, kişi sayan on iki bulur. Oda 3'te Oda 4'ten gelen ses yanlış sayılar söyler.
+- **Sayım:** Oyun kendi sayar. Fenerle bakılan yatakta sayı kendiliğinden artar ve ekranda büyük görünür, üstte "Sayım 7/12" yazar. Elle saydırma ve deftere sayı yazdırma 1 Ocak'ta denendi, kullanıcı istemedi, kaldırıldı.
 - **Fener:** Sağ alttaki düğmeyle (bilgisayarda F) her an açılıp kapanır. Karanlıkta yatak sayılmaz. Uyuyanın yüzüne iki saniye tutulursa uyanır; ikinci uyandırmada öbür bekçi bakmaya gelir. 02.00 turunda Oda 3'ün kapısından bakar: fener yanıyorsa ya da kapının önünde duruyorsan yakalar. Korku sahnesi başlarken kapalı kalan fener kendiliğinden yanar; karanlıkta kalınması gereken yerde `F.kara` bunu engeller.
 - **Zille oyalama (`js/avci.js`):** Çamaşırhaneden dönüşte adam koridorda nöbet tutar. Koridor sonundaki ya da banyodaki anahtar çevrilince oraya gider, arkasından geçilir. İki kovalamacada da koridordaki anahtara koşarken dokunulabilir, adam zilin yanında durur. Aynı zile ikinci kez kanmaz. Bölüm 2'de Rıza Efendi hangi zili çalacağını sorar; banyodaki zil az önce çaldığı için işe yaramaz.
-- **Son sayım (Bölüm 2):** Oyuncu son sayıyı da kendi yazar. On iki yazarsa Nefise Hanım "Birini saymadın evladım" der.
 - **Yeni kayıt noktası:** `oda3` (02.10). Kapıdan bakma sahnesinde yakalanan turu baştan oynamaz.

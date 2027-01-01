@@ -16,7 +16,7 @@ export const yuzSil = () => { for (const b of B) { b.gz = 0; if (b.q0) { b.head.
 function uyan(b) {
   F.uy.add(b.i); S.goz = (S.goz || 0) + 1; const [, a] = loc(b.c), q = b.head.quaternion, t0 = t, yon = b.i % 2 ? 1 : -1; b.q0 ||= q.clone(); snd.springs(a, 1); snd.scared(.5);
   let o = 0; until(() => { const k = Math.min(1, (t - t0) / .5), v = k * k * (3 - 2 * k) * .95 * yon; b.head.rotateY(v - o); o = v; return k >= 1; }); far(`${b.name}: ${LAF[(S.goz - 1) % 3]}`, b.r, 'old'); if (S.goz === 1) later(2.4, () => toast('Feneri yüzlerine tutarsan uyanırlar.'));
-  if (S.goz > 1 && F.cr === b.r && F.tour && !F.tuh && !F.yok) later(1.6, () => F.cr === b.r && !F.busy && yokla(b.r));
+  if (S.goz > 1 && F.cr === b.r && F.tour && !F.yok) later(1.6, () => F.cr === b.r && !F.busy && yokla(b.r));
 }
 
 // ---------- Kapıdan içeri bakar: fener kapalıysa ve kapının önünde değilsen görmez
