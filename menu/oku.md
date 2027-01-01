@@ -23,7 +23,9 @@
 
 Her oyunun `js/kopru.js` dosyası aynıdır (kökteki asıl kopyadır, öbür ikisine kopyalanır). Oyun menünün içinde açıldıysa `window.parent.KAPI` ile konuşur: seçilen bölümü alır, sesi menünün açtığı bağlamla çalar, kartlara ve duraklatma ekranına "Ana menü" düğmesi koyar. Kendi linkinden açılırsa bunların hiçbiri çalışmaz, oyun eskisi gibidir.
 
-Ortak anahtarlar: `kapi-biten` (biten bölümler, sonlar, tuhaflıklar), `kapi-ayar` (ayarlar), `kapi-son` (son oynanan).
+Dil: menüde seçilir, `KAPI.dil` ile oyuna geçer. `js/dil.js` dört yerde de aynı kalmalı (kök, `menu/`, `tur-saati/`, `iki-kere/`), `js/metin.js` her birinde ayrıdır. Ayrıntı kökteki `diller.md` içinde.
+
+Ortak anahtarlar: `kapi-dil` (seçilen dil), `kapi-biten` (biten bölümler, sonlar, tuhaflıklar), `kapi-ayar` (ayarlar), `kapi-son` (son oynanan).
 
 ## Yeni hikâye eklemek
 

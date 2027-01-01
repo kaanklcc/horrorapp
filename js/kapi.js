@@ -1,4 +1,5 @@
 // Kapı boğuşmaları ve sıkışmış kapı. İki bölüm de buradan kullanır.
+import { t as tr } from './dil.js';
 export function buildFight(X) {
   const { $, V, F, W, man, cam, hid, snd, pl, grip, calm, clamp, until, wait, holder, masher, goal, mood, fly, endStick, vel, caught, el } = X, T = () => X.t;
   const shake = v => { if (!calm) cam.shake = Math.max(cam.shake, v); };
@@ -32,7 +33,7 @@ export function buildFight(X) {
 
   // Koşup vuruyor: gelirken tut, çekilince bırak. Kaçırırsan kapı aralanır, yeniden boğuşursun
   async function rams(key, o = {}) {
-    const D = door(key, o); still(); goal(''); let b = holder(''), pw = 1, bad = 0, end = false, last = T(), p = 0; const say2 = (x, c) => { b.lastElementChild.textContent = x; b.className = c; }; lift = .085; arms(D.el);
+    const D = door(key, o); still(); goal(''); let b = holder(''), pw = 1, bad = 0, end = false, last = T(), p = 0; const say2 = (x, c) => { b.lastElementChild.textContent = tr(x); b.className = c; }; lift = .085; arms(D.el);
     until(() => { const dt = T() - last; last = T(); p = Math.max(0, p - dt * 3.2); if (!b.hidden) lift = Math.max(p * .05, lift + ((b._on ? 0 : .085) - lift) * Math.min(1, dt * 11)); if (b.hidden) return end; pw = clamp(pw + (b._on ? -.27 : .5) * dt, 0, 1); if (pw <= 0) { b._on = false; snd.gasp(); } b.firstElementChild.style.transform = `scaleX(${pw})`; if (p > 0) D.set(1, p * .07 * (.6 + .4 * Math.sin(T() * 70))); return end; });
     for (let i = 0; i < (o.n || 3); i++) {
       say2('Bırak, nefes al', 'rest'); for (let q = 0; q < 3; q++) { snd.boot(.85 - q * .2, .1); await wait(.3); } snd.hush = 1; await wait(.35 + Math.random() * 1.1); if (i === 1) { snd.mbreath(.7, .1); await wait(.7); }

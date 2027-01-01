@@ -1,4 +1,5 @@
 // Bölüm 2: Alt Kat. Kurye hikâyesi burada biter.
+import { t as tr } from './dil.js';
 import { bitti as kayit } from './kopru.js';
 export const CP2 = ['delik', 'cep', 'merdiven', 'alt', 'saklan', 'anahtar', 'tuzak', 'kacis', 'kapi', 'son'];
 
@@ -8,7 +9,7 @@ export function buildTwo(X) {
   const lamps = o => Object.assign(W.lamp, { hall: 0, salon: 0, kitchen: 0, bed: 0, bath: 0 }, o), shake = v => { if (!calm) cam.shake = Math.max(cam.shake, v); };
   const eye = (p, look) => { cam.move = cam.turn = null; cam.lim = null; cam.pos.copy(p); [cam.yaw, cam.pitch] = aim(cam.pos, look); };
   const cut = async (s = .25) => { $('fade').style.opacity = 1; await wait(s); }, open = (s = .6) => fade(0, s);
-  const cap = async (text, s = 2) => { $('cap').textContent = text; $('cap').style.opacity = 1; await wait(s); $('cap').style.opacity = 0; await wait(.5); };
+  const cap = async (text, s = 2) => { $('cap').textContent = tr(text); $('cap').style.opacity = 1; await wait(s); $('cap').style.opacity = 0; await wait(.5); };
   const peep = v => { $('peep').hidden = !v; cam.fov = v ? 84 : 76; };
 
   // Yukarısı, birinci bölümün bittiği hâliyle
@@ -84,7 +85,7 @@ export function buildTwo(X) {
   async function saklan() {
     downstairs(.5); W.setMq(4.2, 2.7, Math.PI + 1.05); F.busy = false; F.quiet = true; F.free = false; eye(V(2.35, 1.55, 3.05), V(4.2, 1.1, 2.7)); open(.5); mood(.9, .6); for (let i = 0; i < 4; i++) setTimeout2(i * .4, () => snd.above(.9)); await wait(.6); say('Aşağı iniyor.', 'think');
     F.hide = F.seat = true; F.run = true; goal('Saklan', 'table'); let end = T() + (S().oyala ? 31 : 24), told = 0; setTimeout2(1.4, () => M.sor('asagi')); setTimeout2(2.2, () => say('Dolabı, küveti, perdeyi biliyor. Mankene bakmaz.', 'think', .6)); setTimeout2(9, () => { snd.boot(.6, -.6); snd.slam(.6); });
-    await until(() => { const left = end - T(); if (hid.spot && end > T() + 4) end = T() + 4; if (left < 6 && !told) { told = 1; snd.rattle(loc(FD)[1], .8); } $('goal').textContent = `Mankenin yerine geç: ${Math.max(0, Math.ceil(left))}`; return left <= 0 && !(cam.move && F.busy); });
+    await until(() => { const left = end - T(); if (hid.spot && end > T() + 4) end = T() + 4; if (left < 6 && !told) { told = 1; snd.rattle(loc(FD)[1], .8); } $('goal').textContent = tr(`Mankenin yerine geç: ${Math.max(0, Math.ceil(left))}`); return left <= 0 && !(cam.move && F.busy); });
     F.hide = F.seat = false; F.run = false; if (!hid.spot) return caught('Saklanmaya vaktin yetmedi.'); hid.lock = true; $('out').hidden = true; goal('Sessiz kal'); sofra();
   }
   const setTimeout2 = (s, f) => { const e = T() + s; until(() => T() >= e).then(f); };
@@ -153,7 +154,7 @@ export function buildTwo(X) {
     const two = !S().fled; if (two) say('İkimiz birden! İt!', 'tv'); await wait(.5); const D = { from: .26, force: two ? 1 : 1.12, why: two ? 'Kapıyı kapatamadınız.' : 'Kapıyı tek başına kapatamadın.' }; await shove('dis', D); cam.fov = 76; await rams('dis', { ...D, n: 3, lines: [() => yell('Soframa dön!'), () => yell('Yemek soğuyor!')] }); snd.lock(2); W.setBolt(true); mood(.7, .2); await fly(V(.1, 1.55, 1.5), V(0, 1.42, 0), .6); snd.scared(1); await wait(.8); snd.hush = 4; await wait(2.2); await say('Ses kesildi.', 'think');
     F.busy = false; F.peep = true; goal('Delikten bak', 'door'); await evt('peep'); F.peep = false; goal(''); await dread('Basılı tut: deliğe yaklaş', 3.2, { hnd: HND.door, to: V(0, 1.55, .2), look: V(0, 1.55, -1), at: [[.35, () => snd.mbreath(.7, 0)], [.8, () => { snd.hush = 2; }]] });
     peep(true); eye(V(0, 1.55, -.09), V(0, 1.7, -.82)); limit(.12, .08); snd.hush = 3; await wait(1.4); await say('Kimse yok.', 'think'); await wait(1);
-    man.show(0, -.88, 0); man.headDown = 0; man.light = 1.3; man.look = cam.pos; man.smile = man.smileT = .6; man.dy = -1.1; snd.mbreath(.9, 0); snd.cloth(0, .5); { const t0 = T(); await until(() => { const k = Math.min(1, (T() - t0) / 2.6); man.dy = -1.1 * (1 - k * k * (3 - 2 * k)); return k >= 1; }); } snd.scared(.9); await wait(.8); await say('Siz kapıyı bana hiç açmadınız ki.'.replace('hiç açmadınız ki', S().opened ? 'bir kere açtınız' : 'hiç açmadınız'), 'man', .3); await wait(.4);
+    man.show(0, -.88, 0); man.headDown = 0; man.light = 1.3; man.look = cam.pos; man.smile = man.smileT = .6; man.dy = -1.1; snd.mbreath(.9, 0); snd.cloth(0, .5); { const t0 = T(); await until(() => { const k = Math.min(1, (T() - t0) / 2.6); man.dy = -1.1 * (1 - k * k * (3 - 2 * k)); return k >= 1; }); } snd.scared(.9); await wait(.8); await say(S().opened ? 'Siz kapıyı bana bir kere açtınız.' : 'Siz kapıyı bana hiç açmadınız.', 'man', .3); await wait(.4);
     W.siren = 1; snd.siren(.5); man.smileT = -.25; await wait(1.4); await say('Polis! Ellerini göster!', 'tv'); snd.pound(1, .3, .8); await wait(.4); man.tiltT = .2; await say('İkinci tabağı ona koymuştum.', 'man', .6); man.headDown = 1; await wait(.7); await cut(.15); man.hide(); man.tiltT = 0; snd.slam(1); await wait(.5); snd.keys(.2, .8); await wait(1.1); peep(false); eye(V(0, 1.55, 1.2), V(0, 1.42, 0)); mood(.2); open(1); if (!S().fled) ayseAt(W.ayseUp, .45, 2.3, -2.6); await wait(1.2); await say('Bu sefer gerçekten gitti.', 'think', .6); await cut(1.6); W.siren = 0; W.ayseUp.visible = false; checkpoint('son'); son();
   }
 
@@ -176,7 +177,7 @@ export function buildTwo(X) {
   function bitti() {
     const s = structuredClone(S()), two = !s.fled; X.finish(); kayit('kurye', two ? 'iyi' : 'kotu', s.iz); snd.day = false;
     const L = [two ? 'Ayşe’yi çıkardın.' : 'Ayşe’yi aşağıda bıraktın.', s.called ? 'Polisi aşağı inmeden aradın.' : 'Polisi komşular aradı.', s.name ? 'Ona adını söylemiştin.' : 'Adını hiç öğrenemedi.', s.opened ? 'Kapıyı ona bir kez açtın.' : 'Kapıyı ona hiç açmadın.'];
-    card(`<h1>Son</h1><p>${two ? 'İki tabak' : 'Tek tabak'}. İki sondan ${two ? 'iyi' : 'kötü'} olanı.</p><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul><button id="again">Öbür sonu gör</button><button class="alt" id="new">Hikâyeyi baştan oyna</button>`, true, true);
+    card(`<h1>Son</h1><p>${two ? 'İki tabak. İki sondan iyi olanı.' : 'Tek tabak. İki sondan kötü olanı.'}</p><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul><button id="again">Öbür sonu gör</button><button class="alt" id="new">Hikâyeyi baştan oyna</button>`, true, true);
     $('again').onclick = () => X.begin({ ...s, cp: 'anahtar', fled: false }); $('new').onclick = () => X.begin(X.fresh(), true);
   }
 

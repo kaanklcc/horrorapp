@@ -45,7 +45,7 @@ export function buildEv(X) {
     { get p() { return yeri(); }, d: 9, mute: 1, l: 'Hazırım', on: () => F.hazir && X.t > F.hazir + 12, do() { F.hz = X.t; } },
   ];
   // Her kare: karanlık oda gözü yorar, görünüyorsan göz işareti yanar
-  const goz = $('goz'); let gor = 0;
+  const goz = $('goz'); let gor = 0; new ResizeObserver(() => { $('ust').style.top = Math.max(64, $('goal').offsetHeight + 22) + 'px'; }).observe($('goal')); // uzun görev iki satır olunca uyarı altına iner
   function tick(dt) {
     W.los += ((karanlik() ? .2 : 1) - W.los) * Math.min(1, dt * 3); for (const k in neon) neon[k].visible = !!W.power && !W.dug[k];
     const v = !!F.go && !X.over && !F.an && !F.intro && !F.dread && !hid.spot && $('phone').hidden && $('peep').hidden && !!(F.watch || F.hazir) && gorunur(); if (goz.hidden === v) goz.hidden = !v; gor = v ? gor + dt : 0;

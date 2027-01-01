@@ -10,6 +10,8 @@
 
 `menu/` üç hikâyeyi tek girişten açan ana menüdür.
 
+Diller: Türkçe, İngilizce, Almanca, Fransızca, Felemenkçe. Her biri o ülkeye göre yazıldı, ayrıntısı `diller.md` içinde. Dili denemek için adrese `?dil=en`, `de`, `fr` ya da `nl` eklenir.
+
 ## Çalıştırma
 
 Derleme adımı yok. Proje klasöründe basit bir sunucu yeter:
@@ -24,4 +26,4 @@ python -m http.server 8123
 
 Three.js ve yazı tipi internetten gelir, bağlantı gerekir. Ana menü bu klasör düzeniyle tek başına açılmaz, beklediği düzen `menu/oku.md` içinde.
 
-Yüksek sesli ani korkutma içerir. Hikâye notları (`hikaye.md`, `bolum2-plan.md`) oyunun sonunu anlatır.
+Yüksek sesli ani korkutma içerir. Hikâye notları (`hikaye.md`, `bolum2-plan.md`, `diller.md`) oyunun sonunu anlatır.

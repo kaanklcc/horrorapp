@@ -1,4 +1,5 @@
 // Bu oyunun korku anları. Hiçbiri öbürüne benzemez: her birinin yeri, hareketi ve sesi ayrıdır
+import { t as tr } from './dil.js';
 import { $, V, W, G, THREE, cam, F, snd, hid, KO, cin, yenge, crowd, UP } from './core.js';
 import { yum, hiz, kar } from './korku.js';
 import { face } from './people.js';
@@ -89,5 +90,5 @@ export const kiz = ses => { const de = kez(), A0 = V(4.4, 0, 2.08); return an('k
 // Yakalanınca: iki uzun el arkadan gözlerini kapatır
 G.olum = () => { const de = kez(); return an('olum', { m: cin, sn: 2.9, kara: true, renk: 0xd8d2c2, ui: 0, kur(a) { a.p.set(0, -40, 0); a.isik = V(); cin.light = .3; $('fade').style.opacity = 0; },
   kare(s, a) {
-    const k = yum((s - .25) / 1.15), z = hiz((s - 1.75) / .14); de(s, 0, () => { snd.dip(1); sars(.05); }); de(s, .3, () => snd.kulak(.8, 1)); de(s, 1.05, () => snd.nail(.2, .3)); de(s, 1.75, () => { snd.bezCarp(1); snd.dip(1.4); snd.tiz(.9, 1900, 700, .5); sars(.1); }); de(s, 2.05, () => { const x = $('sub'); x.className = 'ses'; x.textContent = 'Bil bakalım, ben kimim?'; snd.talk('Bil bakalım ben kimim', 0, 1, 'ses', .5); });
+    const k = yum((s - .25) / 1.15), z = hiz((s - 1.75) / .14); de(s, 0, () => { snd.dip(1); sars(.05); }); de(s, .3, () => snd.kulak(.8, 1)); de(s, 1.05, () => snd.nail(.2, .3)); de(s, 1.75, () => { snd.bezCarp(1); snd.dip(1.4); snd.tiz(.9, 1900, 700, .5); sars(.1); }); de(s, 2.05, () => { const x = $('sub'); x.className = 'ses'; x.textContent = tr('Bil bakalım, ben kimim?'); snd.talk('Bil bakalım ben kimim', 0, 1, 'ses', .5); });
     for (const [i, w] of [[0, 1], [1, -1]]) koy(i, ek(w * kar(kar(.34, .155, k), .052, z) + .002 * Math.sin(s * 9 + i), kar(kar(-.12, .012, k), i ? .012 : -.012, z), kar(-.2, -.115 - i * .012, z), q), yon(w * .12, 0, -1, n), yon(-w, .3 - .18 * z, 0), { poz: z > 0 ? 'duz' : 'sal', dir: yon(w, -.45, .35), boy: .5, olc: 1.12 }); ek(0, .1, .05, a.isik); cin.light = .3 * (1 - .8 * z); if (s > 1.75) hid.lid = .97 * yum((s - 1.75) / .2); cam.fov += (64 - cam.fov) * .1; } }); };

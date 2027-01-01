@@ -1,5 +1,6 @@
 // Oyun çekirdeği: görüntü, serbest yürüme, arayüz, uyuma numarası ve bekçi saati. Hikâye bolum1.js içinde.
 import * as THREE from 'three';
+import { t as tr, cevir, saat, dilTest, tus } from './dil.js';
 import { menu, cikis, ayarAdi, sesDugmesi } from './kopru.js';
 import { buildWorld, room } from './world.js';
 import { KN } from './bodrum.js';
@@ -117,9 +118,9 @@ export function limit(y, p) { const T = cam.turn; cam.lim = [y, p]; cam.by = T ?
 // Öbür parmak çubuktayken tarayıcı "click" üretmez; bu yüzden parmak kalkınca çalışır. detail 0: klavye ve test
 export function press(b, fn) { b.onpointerup = e => { const r = b.getBoundingClientRect(); if (e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12) fn(); }; b.onclick = e => { if (!e.detail) fn(); }; }
 export const goalEl = $('goal'), sub = $('sub'), ch = $('choices'); let goalNode = null, skip = 0;
-let hintT = 0; export function goal(text, node = null) { goalEl.textContent = text; if (node !== goalNode) hintT = t + 9; goalNode = node; }
+let hintT = 0; export function goal(text, node = null) { goalEl.textContent = tr(text); if (node !== goalNode) hintT = t + 9; goalNode = node; }
 export const count = s => { $('cnt').textContent = s; };
-export async function say(text, who = 'man', hold = 0) {
+export async function say(text, who = 'man', hold = 0) { text = tr(text);
   sub.className = who; sub.textContent = text; const d = Math.max(1.7, .7 + text.length * .058) + hold; if (who === 'man') { snd.presence(); } if (who === 'man') man.talk = Math.min(d - .5, text.length * .055);
   const s = skip, t0 = t; await until(() => t > t0 + d || (skip > s && t > t0 + .35)); if (sub.textContent === text) sub.textContent = '';
 }
@@ -127,18 +128,18 @@ export function choose(list, time = 0) {
   return new Promise(res => {
     let done = false; const end = t + time; ch.replaceChildren(); $('timer').hidden = !time;
     const pick = i => { if (done) return; done = true; ch.replaceChildren(); $('timer').hidden = true; until(() => true).then(() => res(i)); };
-    list.forEach((x, i) => { const b = document.createElement('button'); b.textContent = x; press(b, () => { snd.click(); pick(i); }); ch.append(b); });
+    list.forEach((x, i) => { const b = document.createElement('button'); b.textContent = tr(x); press(b, () => { snd.click(); pick(i); }); ch.append(b); });
     if (time) until(() => { $('timer').firstElementChild.style.transform = `scaleX(${clamp((end - t) / time, 0, 1)})`; return done || t > end; }).then(() => pick(-1));
   });
 }
 export function phone(html, buttons, paper) {
-  const d = document.querySelector('.dev'); d.classList.toggle('paper', !!paper); const p = $('ph'); p.innerHTML = html; $('phone').hidden = false; F.busy = true; until(() => true).then(() => { d.scrollTop = 0; });
-  return new Promise(res => buttons.forEach((x, i) => { const b = document.createElement('button'); b.textContent = x; press(b, () => { if ($('phone').hidden) return; $('phone').hidden = true; F.busy = false; snd.click(); until(() => true).then(() => res(i)); }); p.append(b); if (paper) { const L = [...p.querySelectorAll('p')]; b.hidden = true; L.forEach(x => x.classList.add('ink')); (async () => { await wait(.5); for (const x of L) { x.classList.add('in'); snd.low(); await wait(x.querySelector('svg') ? .5 : .7 + x.textContent.length * .045); } b.hidden = false; })(); } }));
+  const d = document.querySelector('.dev'); d.classList.toggle('paper', !!paper); const p = $('ph'); p.innerHTML = html; cevir(p); $('phone').hidden = false; F.busy = true; until(() => true).then(() => { d.scrollTop = 0; });
+  return new Promise(res => buttons.forEach((x, i) => { const b = document.createElement('button'); b.textContent = tr(x); press(b, () => { if ($('phone').hidden) return; $('phone').hidden = true; F.busy = false; snd.click(); until(() => true).then(() => res(i)); }); p.append(b); if (paper) { const L = [...p.querySelectorAll('p')]; b.hidden = true; L.forEach(x => x.classList.add('ink')); (async () => { await wait(.5); for (const x of L) { x.classList.add('in'); snd.low(); await wait(x.querySelector('svg') ? .5 : .7 + x.textContent.length * .045); } b.hidden = false; })(); } }));
 }
-export function toast(text, c = '') { const e = $('toast'); e.textContent = text; e.className = c; e.style.opacity = 1; const n = toast.n = (toast.n || 0) + 1; wait(4).then(() => { if (toast.n === n) e.style.opacity = 0; }); }
+export function toast(text, c = '') { const e = $('toast'); e.textContent = tr(text); e.className = c; e.style.opacity = 1; const n = toast.n = (toast.n || 0) + 1; wait(4).then(() => { if (toast.n === n) e.style.opacity = 0; }); }
 // g: kaydırma yönü (r, l, u, d; t: bakılacak yere göre sağ ya da sol). Kaydırdıkça ilerler, parmak durursa yavaşça kendi gider
 export function holder(label, g = '') {
-  const b = $('hold'), ax = /[ud]/.test(g), sg = /[lu]/.test(g) ? -1 : 1; let x0 = 0, k0 = 0; b.hidden = false; b._on = false; b.className = g && 'sur ' + g; b.dataset.g = g; b._k = g ? 0 : 2; b._v = 0; b._m = t; b.lastElementChild.textContent = label; b.firstElementChild.style.transform = 'scaleX(0)';
+  const b = $('hold'), ax = /[ud]/.test(g), sg = /[lu]/.test(g) ? -1 : 1; let x0 = 0, k0 = 0; b.hidden = false; b._on = false; b.className = g && 'sur ' + g; b.dataset.g = g; b._k = g ? 0 : 2; b._v = 0; b._m = t; b.lastElementChild.textContent = tr(label); b.firstElementChild.style.transform = 'scaleX(0)';
   b.onpointerdown = e => { b._on = true; x0 = ax ? e.clientY : e.clientX; k0 = b._v; b._m = t; if (g) b._k = k0 + .03; b.setPointerCapture?.(e.pointerId); };
   b.onpointermove = e => { if (g && b._on) b._m = t, b._k = k0 + .03 + sg * ((ax ? e.clientY : e.clientX) - x0) / (ax ? 170 : b.clientWidth * .62); };
   b.onpointerup = b.onpointercancel = () => b._on = false; b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); b._on = true; b._k = 2; } }; b.onkeyup = b.onblur = () => b._on = false; b._set = x => { b._on = x; if (x) b._k = 2; }; return b;
@@ -156,7 +157,7 @@ export async function dread(label, need, { to, look, tick, slip, track, at = [],
   arm.forEach((a, i) => { const m = a.n, h = HS[i]; a.drive = null; a.k = h.r ? 0 : 1; h.keep ? wait(h.keep).then(() => el.drop(a, h.out || 5, m)) : el.drop(a, h.out || 5); }); b.hidden = true; b.className = ''; F.dread = false; snd.focus = 0; snd.strings = 0; cam.fov = f0; $('dread').style.opacity = 0;
 }
 export const fade = async (v, s = .5) => { const e = $('fade'), a = +e.style.opacity || 0, t0 = t; await until(() => { const k = clamp((t - t0) / s, 0, 1); e.style.opacity = a + (v - a) * k; return k >= 1; }); };
-export function card(html, solid, son) { const c = $('card'); c.hidden = false; c.className = solid ? 'solid' : ''; $('cardin').innerHTML = html; cikis($('cardin'), son); return c; }
+export function card(html, solid, son) { const c = $('card'); c.hidden = false; c.className = solid ? 'solid' : ''; $('cardin').innerHTML = html; cevir($('cardin')); cikis($('cardin'), son); return c; }
 
 // Eylem düğmeleri, eşya işaretleri ve ipucu oku
 const pool = [], pv = V(); let actKey = '', edgeP = null;
@@ -167,7 +168,7 @@ function hint() { if (!goalNode) return null; const q = room(cam.pos); if (room(
 function spots() {
   const ok = can(), w = stage.clientWidth, h = stage.clientHeight, q = room(cam.pos), marks = []; $('row').hidden = !ok; fenCiz(); if (!ok && stick.id != null) endStick(); if (ok && tut && stick.id == null) geriTut();
   const acts = ok ? ACT.filter(a => a.on() && reach(a)).sort((a, b) => !!a.go - !!b.go) : [], lab = a => typeof a.l === 'function' ? a.l() : a.l, key = acts.map(lab).join('|');
-  if (key !== actKey) { actKey = key; $('acts').replaceChildren(...acts.map(a => { const b = document.createElement('button'); b.textContent = lab(a); if (a.go || a.uz) b.className = 'goal'; press(b, () => { if (!can() || !a.on()) return; a.do ? a.do() : (snd.click(), emit(a.go)); }); return b; })); }
+  if (key !== actKey) { actKey = key; $('acts').replaceChildren(...acts.map(a => { const b = document.createElement('button'); b.textContent = tr(lab(a)); if (a.go || a.uz) b.className = 'goal'; press(b, () => { if (!can() || !a.on()) return; a.do ? a.do() : (snd.click(), emit(a.go)); }); return b; })); }
   if (ok) for (const a of ACT) if (!a.mute && a.on() && (a.r === q || (!a.r && near2(a.p, 2))) && (a.go || near2(a.p, a.uz || (a.iz ? 3.2 : 2.6)))) marks.push([a.p, !!a.go, 0, a.iz]);
   let edge = 0; const hp = ok && (F.run || t > hintT) ? hint() : null; if (hp && !marks.some(m => m[0] === hp)) marks.push([V(hp.x, 1.2, hp.z), true, 1]);
   marks.forEach(([p, g, far, iz], i) => {
@@ -197,7 +198,7 @@ $('c').addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.cli
 $('c').addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.d += Math.abs(dx) + Math.abs(dy); if (drag.d > 6) { if (!cam.move) cam.turn = null; look(dx, dy); } });
 for (const n of ['pointerup', 'pointercancel']) $('c').addEventListener(n, e => { if (!drag || e.pointerId !== drag.id) return; if (drag.d < 8) skip++; drag = null; });
 function look(dx, dy) { cam.lk = t; const k = 2.5 * [.62, 1, 1.5][AY.look] / stage.clientWidth; cam.yaw -= dx * k; cam.pitch = clamp(cam.pitch - dy * k, -1.1, .9); }
-const keys = {}; addEventListener('keydown', e => { keys[e.key] = 1; if (e.key === ' ' && hid.spot) { e.preventDefault(); hid.on = true; } if (e.key === ' ' && !$('hold').hidden && !e.repeat && document.activeElement !== $('hold')) { e.preventDefault(); $('hold')._set?.(true); } if (e.key === 'q' || e.key === 'Q') cam.back = true; if ((e.key === 'f' || e.key === 'F') && !e.repeat) fen.cevir(); if (/^[1-4]$/.test(e.key)) ch.children[e.key - 1]?.click(); if (e.key === 'e' || e.key === 'E') $('acts').lastElementChild?.click(); }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; }); addEventListener('keyup', e => { keys[e.key] = 0; if (e.key === ' ') { hid.on = false; $('hold')._set?.(false); } if (e.key === 'q' || e.key === 'Q') cam.back = false; });
+const keys = {}; addEventListener('keydown', e => { keys[tus(e)] = 1; if (e.key === ' ' && hid.spot) { e.preventDefault(); hid.on = true; } if (e.key === ' ' && !$('hold').hidden && !e.repeat && document.activeElement !== $('hold')) { e.preventDefault(); $('hold')._set?.(true); } if (/^q$/i.test(tus(e))) cam.back = true; if ((e.key === 'f' || e.key === 'F') && !e.repeat) fen.cevir(); if (/^[1-4]$/.test(e.key)) ch.children[e.key - 1]?.click(); if (e.key === 'e' || e.key === 'E') $('acts').lastElementChild?.click(); }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; }); addEventListener('keyup', e => { keys[tus(e)] = 0; if (e.key === ' ') { hid.on = false; $('hold')._set?.(false); } if (/^q$/i.test(tus(e))) cam.back = false; });
 { const b = $('back'); b.onpointerdown = e => { cam.back = true; b.className = 'on'; b.setPointerCapture?.(e.pointerId); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { cam.back = false; b.className = ''; }; }
 sesDugmesi($('snd'), snd, AY); cikis($('pause'));
 export { endStick };
@@ -205,8 +206,8 @@ export { endStick };
 // ---------- Duraklatma ve ayarlar. Sayfa arkaya alınınca oyun kendiliğinden durur
 let halt = false;
 function drawPause() {
-  $('pgoal').textContent = goalEl.textContent ? 'Sıradaki iş: ' + goalEl.textContent : ''; $('pfind').innerHTML = G.list?.() || '';
-  $('pset').replaceChildren(...[['look', 'Bakış hızı', ['Yavaş', 'Normal', 'Hızlı']], ['light', 'Parlaklık', ['Koyu', 'Normal', 'Açık']], ['vib', 'Titreşim', ['Kapalı', 'Açık']]].map(([k, l, o]) => { const d = document.createElement('div'), s = document.createElement('span'), g = document.createElement('div'); d.className = 'set'; s.textContent = l; g.className = 'seg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', l); o.forEach((x, i) => { const b = document.createElement('button'); b.textContent = x; b.setAttribute('aria-pressed', AY[k] === i); b.onclick = () => { AY[k] = i; expo(); try { localStorage.setItem(ayarAdi('tur-ayar'), JSON.stringify(AY)); } catch {} drawPause(); renderer.render(W.scene, camera); }; g.append(b); }); d.append(s, g); return d; }));
+  $('pgoal').textContent = goalEl.textContent ? tr('Sıradaki iş: ' + goalEl.textContent) : ''; $('pfind').innerHTML = G.list?.() || ''; cevir($('pfind'));
+  $('pset').replaceChildren(...[['look', 'Bakış hızı', ['Yavaş', 'Normal', 'Hızlı']], ['light', 'Parlaklık', ['Koyu', 'Normal', 'Aydınlık']], ['vib', 'Titreşim', ['Kapalı', 'Açık']]].map(([k, l, o]) => { const d = document.createElement('div'), s = document.createElement('span'), g = document.createElement('div'); d.className = 'set'; s.textContent = tr(l); g.className = 'seg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', tr(l)); o.forEach((x, i) => { const b = document.createElement('button'); b.textContent = tr(x); b.setAttribute('aria-pressed', AY[k] === i); b.onclick = () => { AY[k] = i; expo(); try { localStorage.setItem(ayarAdi('tur-ayar'), JSON.stringify(AY)); } catch {} drawPause(); renderer.render(W.scene, camera); }; g.append(b); }); d.append(s, g); return d; }));
 }
 function pause(v) { if (v === halt || (v && (!F.go || over || !$('card').hidden))) return; halt = v; $('pause').hidden = !v; snd.hold(v); endStick(); tut = null; hid.on = false; cam.back = false; if ($('hold')._on) $('hold')._on = false; if (v) { drawPause(); $('pgo').focus?.({ preventScroll: true }); } }
 $('pz').onclick = () => pause(true); $('pgo').onclick = () => pause(false); $('pnew').onclick = () => { pause(false); G.begin(G.fresh(), true); };
@@ -216,8 +217,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 export const hid = { spot: null, air: 1, noise: 0, on: false, gasp: 0, lock: false, lid: 0 };
 { const b = $('breath'); b.onpointerdown = e => { hid.on = true; b.setPointerCapture?.(e.pointerId); }; b.onpointerup = b.onpointercancel = () => hid.on = false; b.onclick = e => e.preventDefault(); }
 press($('out'), () => { if (!hid.lock) leave(); });
-export async function panic(text, sec) { const b = $('mute'); let hit = false; b.textContent = text; b.hidden = false; press(b, () => { hit = true; }); const e = t + sec; await until(() => hit || t > e); b.hidden = true; return hit; }
-export async function hide(k) { F.busy = true; hid.spot = k; hid.air = 1; hid.noise = 0; hid.on = false; const h = HIDE[k]; hand.has = false; h.breath ? snd.creak(0, .16, 7) : snd.springs(0, .7); $('out').textContent = h.breath ? 'Çık' : 'Kalk'; h.enter?.(); $('breath').textContent = h.breath ? 'Basılı tut: nefesini tut' : 'Basılı tut: gözlerini kapat'; await fly(h.p, h.look, 1.5); limit(.75, .4); $('hide').hidden = false; $('out').hidden = false; emit('hidden'); }
+export async function panic(text, sec) { const b = $('mute'); let hit = false; b.textContent = tr(text); b.hidden = false; press(b, () => { hit = true; }); const e = t + sec; await until(() => hit || t > e); b.hidden = true; return hit; }
+export async function hide(k) { F.busy = true; hid.spot = k; hid.air = 1; hid.noise = 0; hid.on = false; const h = HIDE[k]; hand.has = false; h.breath ? snd.creak(0, .16, 7) : snd.springs(0, .7); $('out').textContent = tr(h.breath ? 'Çık' : 'Kalk'); h.enter?.(); $('breath').textContent = tr(h.breath ? 'Basılı tut: nefesini tut' : 'Basılı tut: gözlerini kapat'); await fly(h.p, h.look, 1.5); limit(.75, .4); $('hide').hidden = false; $('out').hidden = false; emit('hidden'); }
 export async function leave() { const k = hid.spot; if (!k) return; hid.spot = null; $('hide').hidden = true; cam.lim = null; hid.on = false; hand.has = true; HIDE[k].breath ? snd.creak(0, .16, 7) : snd.springs(0, .6); HIDE[k].exit?.(); await fly(N[HIDE[k].node].p, HIDE[k].look, 1.2); F.busy = false; emit('left'); }
 function stealth(dt) {
   if (!hid.spot) { hid.lid += -hid.lid * Math.min(1, dt * 9); $('lids').style.opacity = hid.lid; return; }
@@ -245,7 +246,7 @@ export async function turnMan(x, z, s = .7) { const p = man.g.position, r0 = man
 export async function flicker(n = 5) { for (let i = 0; i < n; i++) { W.flick = calm ? .5 : i % 2 ? 1 : .08; snd.tube(i % 2 ? .3 : .12); await wait(.05 + Math.random() * .12); } W.flick = 1; }
 export const mood = (a, b = 0) => { snd.tension = a; snd.strings = b; };
 export const glance = (p, s = 1) => { if (can() && !drag && !facing(p, .97)) turnTo(p, s); };
-export const clock = s => { const [h, m] = s.split('.'); W.setTime(+h, +m); $('clock').textContent = s; };
+export const clock = s => { const [h, m] = s.split('.'); W.setTime(+h, +m); $('clock').textContent = saat(s); };
 
 // ---------- Kayıt ve yeniden başlatma: bölüm dosyası G üzerinden bağlanır
 export let S = {}; export let over = false; export const G = { begin: null, retry: () => {}, key: 'tur-saati-1' };
@@ -254,7 +255,7 @@ export const reset = () => { KO.iptal(); waiters = []; over = false; el.clear();
 export async function caught(why) {
   if (over || F.gone || F.an) return; F.gone = over = true; if (F.pryk) ease[F.pryk] = (ease[F.pryk] || 0) + 1; snd.strings = 0; waiters = []; clearUI(); el.clear(); F.busy = true; snd.tension = 1; hid.spot = null; hid.lid = 0; $('lids').style.opacity = 0;
   cam.move = cam.turn = cam.lim = null; cam.bk = 0; if (cam.pos.y < 1.2) cam.pos.y = 1.5; F.go = true; over = false; await G.olum(); over = true; F.go = false;
-  $('fade').style.opacity = 1; await wait(1.1); man.hide(); snd.tension = .1; card(`<h1>Yakalandın</h1><p>${why} Sabah deftere yine on iki yazılacak.</p><button id="again">Bu andan yeniden dene</button><button class="alt" id="new">Geceyi baştan başlat</button>`, true); $('again').onclick = () => G.begin(G.saved); $('new').onclick = () => G.begin(G.fresh(), true);
+  $('fade').style.opacity = 1; await wait(1.1); man.hide(); snd.tension = .1; card(`<h1>Yakalandın</h1><p><span>${why}</span> <span>Sabah deftere yine on iki yazılacak.</span></p><button id="again">Bu andan yeniden dene</button><button class="alt" id="new">Geceyi baştan başlat</button>`, true); $('again').onclick = () => G.begin(G.saved); $('new').onclick = () => G.begin(G.fresh(), true);
 }
 // Korku anlarının ortak düzeni; anların kendisi anlar.js'te
 export const KO = korku({ W, cam, F, snd, $, calm, until, wait, endStick, vel, el, pl, hand, aim, t: () => t, over: () => over, man: () => man, ten: 0x8f7867, tirnak: 0x4a3d30, kol: 0x6d7869, parmak: 1.1 });
@@ -281,7 +282,7 @@ export async function shove(key, o = {}) {
 }
 // Koşup vuruyor: gelirken tut, çekilince bırak. Güç biterse kapı aralanır, yeniden boğuşursun
 export async function rams(key, o = {}) {
-  const D = { ...(W.idoor[key] ? SPOT(key) : {}), ...o }; still(); goal(''); let b = holder(''), pw = 1, bad = 0, end = false, last = t, p = 0; const say2 = (x, c) => { b.lastElementChild.textContent = x; b.className = c; }; lift = .085; arms(D.el);
+  const D = { ...(W.idoor[key] ? SPOT(key) : {}), ...o }; still(); goal(''); let b = holder(''), pw = 1, bad = 0, end = false, last = t, p = 0; const say2 = (x, c) => { b.lastElementChild.textContent = tr(x); b.className = c; }; lift = .085; arms(D.el);
   until(() => { const dt = t - last; last = t; p = Math.max(0, p - dt * 3.2); if (!b.hidden) lift = Math.max(p * .05, lift + ((b._on ? 0 : .085) - lift) * Math.min(1, dt * 11)); if (b.hidden) return end; pw = clamp(pw + (b._on ? -.27 : .5) * dt, 0, 1); if (pw <= 0) { b._on = false; snd.gasp(); } b.firstElementChild.style.transform = `scaleX(${pw})`; if (p > 0) D.set(1, p * .07 * (.6 + .4 * Math.sin(t * 70))); return end; });
   for (let i = 0; i < (o.n || 3); i++) {
     say2('Bırak, nefes al', 'rest'); for (let q = 0; q < 3; q++) { snd.boot(.85 - q * .2, .1); await wait(.3); } snd.hush = 1; await wait(.35 + Math.random() * 1.1); if (i === 1) { snd.mbreath(.7, .1); await wait(.7); }
@@ -341,7 +342,7 @@ function frame(ms) {
   if (raw < 130 && ++frames > 40) { slow = slow * .95 + raw * .05; if (slow > 42 && ratio > 1) { ratio = Math.max(1, ratio * .85); slow = 18; frames = 0; resize(); } } // yavaş telefonda çözünürlüğü düşür
 }
 // Test için: game.ff(sn) zamanı ileri sarar, arayüzü de günceller
-export const game = window.game = { get S() { return S; }, F, W, man, riza, nevin, cam, hid, fen, el, light, AY, pause, hold: pause, get halt() { return halt; }, N, ACT, HIDE, snd, stick, G, emit, put, route, nearest, hint, room, look, can, pl, hand, get goalNode() { return goalNode; }, get t() { return t; }, get over() { return over; }, pause: false, info: renderer.info, ui: spots, render() { spots(); renderer.render(W.scene, camera); }, kapat() { halt = true; renderer.dispose(); renderer.forceContextLoss(); }, async ff(s) { for (let i = 0; i < s * 20; i++) { tick(.05); for (let k = 0; k < 6; k++) await null; } spots(); } };
+export const game = window.game = { dil: dilTest, get S() { return S; }, F, W, man, riza, nevin, cam, hid, fen, el, light, AY, pause, hold: pause, get halt() { return halt; }, N, ACT, HIDE, snd, stick, G, emit, put, route, nearest, hint, room, look, can, pl, hand, get goalNode() { return goalNode; }, get t() { return t; }, get over() { return over; }, pause: false, info: renderer.info, ui: spots, render() { spots(); renderer.render(W.scene, camera); }, kapat() { halt = true; renderer.dispose(); renderer.forceContextLoss(); }, async ff(s) { for (let i = 0; i < s * 20; i++) { tick(.05); for (let k = 0; k < 6; k++) await null; } spots(); } };
 // Açılışta her malzeme ve doku bir kez hazırlanır, oyun sırasında takılma olmaz
 export async function warm() {
   const off = [], cull = []; W.scene.traverse(o => { if (!o.visible) { off.push(o); o.visible = true; } if (o.isMesh && o.frustumCulled) { cull.push(o); o.frustumCulled = false; } });

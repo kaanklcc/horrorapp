@@ -1,4 +1,5 @@
 // Binadaki farklar: oyuncu isterse yaklaşıp bakar. İlk turda dört, ikinci turda üç tane var. Dördünü bulan, Rıza Efendi'ye yeni bir soru sorabilir.
+import { t as tr, T as TR, liste, dil, cizgiler } from './dil.js';
 import { THREE, V, F, W, G, S, ACT, t, el, snd, man, riza, pl, camera, renderer, cam, calm, vel, goalEl, can, fly, until, wait, say, toast, near, loc, flicker, endStick } from './core.js';
 import { boya } from './eller.js';
 import { yumusat } from './bulanik.js';
@@ -29,7 +30,7 @@ export function cek() {
   } catch (e) { console.warn(e); }
   giysi.forEach(m => { m.material = eski; }); riza.walk = 0; riza.hide(); Object.assign(man, { look: null, smile: .15, smileT: .15, tilt: 0, tiltT: 0 }); man.head.rotation.set(0, 0, 0); man.hide(); key.distance = kd; key.color.setHex(kh); pl.intensity = 0; pl.position.copy(lp); pl.target.position.copy(lt); W.power = pw; W.moon = mo; W.update(0, 0); k.position.copy(p0); k.quaternion.copy(q0); k.fov = f0; k.updateProjectionMatrix(); k.updateMatrixWorld(true);
 }
-sign(.3, .062, -1.132, 1.447, 12.3, Math.PI / 2, (g, w, h) => { g.fillStyle = '#b08f4a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(20,14,6,.7)'; g.lineWidth = 3; g.strokeRect(3, 3, w - 6, h - 6); g.fillStyle = '#1a130a'; g.font = `700 ${h * .64}px ${F1}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Gece bekçisi', w / 2, h * .55); }, { k: 320 });
+sign(.3, .062, -1.132, 1.447, 12.3, Math.PI / 2, (g, w, h) => { g.fillStyle = '#b08f4a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(20,14,6,.7)'; g.lineWidth = 3; g.strokeRect(3, 3, w - 6, h - 6); g.fillStyle = '#1a130a'; g.font = `700 ${h * .64}px ${F1}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tr('Gece bekçisi'), w / 2, h * .55, w * .9); }, { k: 320 });
 
 // ---------- Banyo aynası: buğunun üstüne parmakla yazılmış
 const ay = sign(.44, .6, -6.3165, 1.55, 16.5, Math.PI / 2, () => {}, { k: 256, alpha: 1 }); ay.renderOrder = 2; ay.material.depthWrite = false; ay.visible = false;
@@ -37,11 +38,12 @@ function ayna(m) {
   ay.visible = m > 0; if (!m) return; const c = ay.material.map.image, g = c.getContext('2d'), w = c.width, h = c.height; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(186,204,204,.78)'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(${i % 2 ? '235,245,245' : '120,140,140'},.09)`; g.beginPath(); g.arc(i * 73 % w, i * 131 % h, 8 + i % 5 * 7, 0, 7); g.fill(); }
   g.globalCompositeOperation = 'destination-out'; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.95)'; const L = (P, b = 15) => { g.lineWidth = b; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }, akan = P => { for (const [x, y, l] of P) L([[x, y], [x + 1, y + l]], 4); };
   L([[62, 92], [84, 68], [84, 176]]); g.lineWidth = 15; g.beginPath(); g.arc(150, 94, 25, -2.5, 1.35); g.stroke(); g.beginPath(); g.arc(150, 146, 29, -1.45, 2.5); g.stroke(); akan([[84, 176, 56], [150, 175, 78], [126, 160, 40]]);
-  if (m > 1) { L([[92, 236], [70, 228], [60, 244], [90, 262], [82, 282], [58, 278]], 11); L([[142, 230], [112, 230], [112, 282], [142, 282]], 11); L([[112, 256], [136, 256]], 11); L([[164, 284], [164, 230], [198, 284], [198, 230]], 11); akan([[76, 282, 30], [128, 284, 38], [198, 284, 26]]); } ay.material.map.needsUpdate = true;
+  if (m > 1 && dil !== 'tr') { const P = cizgiler({ de: 'DU', fr: 'TOI', nl: 'JIJ' }[dil] || 'YOU', dil === 'de' ? 82 : 66, 232, dil === 'de' ? 96 : 128, 52); P.forEach(p => L(p, 11)); akan(P.map(p => p.reduce((a, b) => b[1] > a[1] ? b : a)).slice(0, 3).map(([x, y], i) => [x, y, 28 + i * 5])); }
+  else if (m > 1) { L([[92, 236], [70, 228], [60, 244], [90, 262], [82, 282], [58, 278]], 11); L([[142, 230], [112, 230], [112, 282], [142, 282]], 11); L([[112, 256], [136, 256]], 11); L([[164, 284], [164, 230], [198, 284], [198, 230]], 11); akan([[76, 282, 30], [128, 284, 38], [198, 284, 26]]); } ay.material.map.needsUpdate = true;
 }
 
 // ---------- Duran saatin altındaki kâğıt, duvardaki ıslak çizgi
-sign(.2, .13, 3.6, 1.92, 6.432, Math.PI, (g, w, h) => { g.fillStyle = '#cfc3a0'; g.fillRect(0, 0, w, h); g.fillStyle = '#7c1d15'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${h * .42}px ${F1}`; g.fillText('KURMAYIN', w / 2, h * .54); speckle(g, w, 500, .2); }, { k: 256 });
+sign(.2, .13, 3.6, 1.92, 6.432, Math.PI, (g, w, h) => { g.fillStyle = '#cfc3a0'; g.fillRect(0, 0, w, h); g.fillStyle = '#7c1d15'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${h * .42}px ${F1}`; g.fillText(tr('KURMAYIN'), w / 2, h * .54, w * .9); speckle(g, w, 500, .2); }, { k: 256 });
 const damla = sign(.07, .34, 6.3305, 1.325, 7.634, -Math.PI / 2, (g, w, h) => { g.clearRect(0, 0, w, h); g.lineCap = 'round'; for (const [x, y, l, b] of [[.5, .03, .36, .2], [.42, .3, .3, .07], [.58, .34, .52, .08], [.5, .36, .2, .06]]) { g.strokeStyle = 'rgba(150,16,12,.97)'; g.lineWidth = w * b; g.beginPath(); g.moveTo(w * x, h * y + w * b); g.lineTo(w * x, h * (y + l)); g.stroke(); } g.strokeStyle = 'rgba(255,160,140,.5)'; g.lineWidth = w * .03; g.beginPath(); g.moveTo(w * .46, h * .08); g.lineTo(w * .46, h * .32); g.stroke(); }, { k: 96, alpha: 1 }); damla.visible = false;
 
 // ---------- Liste. k: kayıt adı, s: duraklatma ekranındaki cümle, yer: bitiş ekranında ipucu, v: [kamera, bakış, yakınlık]
@@ -79,6 +81,6 @@ export const fark = {
   // Duraklatma ekranı
   liste: () => { const L = S.iz || []; return L.length ? `<li>Fark ettiklerin: ${L.length}/${FARK.length}</li>` + L.map(k => FARK.find(x => x.k === k)).filter(Boolean).map(x => `<li class="no">${x.s}</li>`).join('') : ''; },
   // Bitiş ekranı: kaç tane bulundu, kalanlar nerede
-  sonuc: () => { const L = S.iz || [], m = [...new Set(FARK.filter(x => !L.includes(x.k)).map(x => x.yer))]; return `<h2>Fark ettiklerin: ${L.length}/${FARK.length}</h2><p>${m.length ? `Göremediklerin: ${m.join(', ')}. ` : 'Binadaki her tuhaflığı gördün. '}${L.length >= 4 ? 'Bölüm 2’de Rıza Efendi’ye yeni bir soru sorabilirsin.' : 'Dördünü bulursan Bölüm 2’de Rıza Efendi’ye yeni bir soru sorabilirsin.'}</p>`; },
+  sonuc: () => { const L = S.iz || [], m = [...new Set(FARK.filter(x => !L.includes(x.k)).map(x => x.yer))]; return `<h2>Fark ettiklerin: ${L.length}/${FARK.length}</h2><p><span>${m.length ? TR`Göremediklerin: ${liste(m)}.` : 'Binadaki her tuhaflığı gördün.'}</span> <span>${L.length >= 4 ? 'Bölüm 2’de Rıza Efendi’ye yeni bir soru sorabilirsin.' : 'Dördünü bulursan Bölüm 2’de Rıza Efendi’ye yeni bir soru sorabilirsin.'}</span></p>`; },
 };
 resim(0);

@@ -1,4 +1,5 @@
 // Bu oyunun korku anları. Hiçbiri öbürüne benzemez: her birinin yeri, hareketi ve sesi ayrıdır
+import { t as tr } from './dil.js';
 import { $, V, W, G, THREE, man, snd, cam, hid, hand, F, pl, calm, KO } from './core.js';
 import { yum, hiz, kar } from './korku.js';
 
@@ -77,5 +78,5 @@ const AK = (() => { const c = document.createElement('canvas'); c.width = c.heig
 export const olum = G.olum = () => { const de = kez(), y = cam.yaw, f = V(-Math.sin(y), 0, -Math.cos(y)); return an('olum', { sn: 2.3, kara: true, kopuk: false, renk: 0xe8dcc4, kur(a) { cam.pitch = 0; hid.lid = 0; man.g.position.set(cam.pos.x + f.x * .95, 0, cam.pos.z + f.z * .95); man.g.rotation.y = y; Object.assign(man, { dy: cam.pos.y - 1.77, light: .3, look: cam.pos, smile: .9, smileT: 1, torchOn: true, tilt: .1, tiltT: .25 }); a.isik = V(0, 0, 0); AK.visible = true; },
   kare(s, a) {
     const k = yum((s - .3) / .3), tut = calm ? .55 : 1; ek(-.1, .25, -.15, a.isik); ek(kar(.12, 0, k), kar(-.24, 0, k), -.4, AK.position); AK.rotation.set(cam.pitch, cam.yaw, 0); AK.scale.setScalar(kar(.07, 2.6, k * k)); AK.material.opacity = tut * (s < .3 ? .8 : 1); cam.fov += (62 - cam.fov) * .15;
-    de(s, 0, () => { snd.dip(1.1); snd.scared(1); sars(.06); }); de(s, .3, () => { snd.click(); snd.tiz(.7, 3100, 2900, 1.1); snd.hit(1.1); sars(.08); }); de(s, .95, () => { const x = $('sub'); x.className = 'man'; x.textContent = 'On üç.'; snd.talk('On üç', 0, 1.2, 'man', .5); }); if (s > 1.35) $('fade').style.opacity = yum((s - 1.35) / .35); },
+    de(s, 0, () => { snd.dip(1.1); snd.scared(1); sars(.06); }); de(s, .3, () => { snd.click(); snd.tiz(.7, 3100, 2900, 1.1); snd.hit(1.1); sars(.08); }); de(s, .95, () => { const x = $('sub'); x.className = 'man'; x.textContent = tr('On üç.'); snd.talk('On üç', 0, 1.2, 'man', .5); }); if (s > 1.35) $('fade').style.opacity = yum((s - 1.35) / .35); },
   bit() { AK.visible = false; $('sub').textContent = ''; } }); };

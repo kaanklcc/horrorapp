@@ -13,8 +13,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible{outline:3px solid var(--sod);outline-offset:3px}
 
 /* Ad: son harf aralık kalmış bir kapı */
-#logo{position:absolute;z-index:6;top:calc(max(3.6vh,24px));left:0;right:0;margin:0;text-align:center;font-weight:800;font-size:min(calc(var(--w,390px)*.268),12.4vh);line-height:.8;letter-spacing:-.018em;text-transform:uppercase;pointer-events:none;color:#e9e0cb;opacity:calc(.16 + .84*var(--isik));transition:transform .7s cubic-bezier(.3,0,.2,1),opacity .15s}
-#logo span{display:block}
+#logo{position:absolute;z-index:6;top:calc(max(3.6vh,24px));left:0;right:0;margin:0;text-align:center;font-weight:800;font-size:min(calc(var(--w,390px)*var(--lb,.268)),12.4vh);line-height:.8;letter-spacing:-.018em;text-transform:uppercase;pointer-events:none;color:#e9e0cb;opacity:calc(.16 + .84*var(--isik));transition:transform .7s cubic-bezier(.3,0,.2,1),opacity .15s}
+#logo span{display:block;white-space:nowrap}:lang(en) #logo{--lb:.25}:lang(de) #logo{--lb:.196}:lang(fr) #logo{--lb:.236}:lang(nl) #logo{--lb:.212}
 #aralik{position:relative;display:inline-block;width:.135em;height:.7em;margin:0 0 -.002em .045em;background:linear-gradient(#ffe2a6,#ffb347 40%,#ff9430);box-shadow:0 0 .1em #ffb347,0 0 .42em rgba(255,150,50,.75),0 0 1.1em rgba(255,130,40,.4);overflow:hidden;opacity:1}
 #aralik::after{content:"";position:absolute;inset:-2% -20%;background:#120803;transform:translateX(130%);animation:gec 9s 2s infinite}
 @keyframes gec{0%{transform:translateX(130%)}5%{transform:translateX(12%)}15%{transform:translateX(12%)}20%,100%{transform:translateX(-130%)}}
@@ -69,6 +69,10 @@ section{z-index:5}
 #stage.yuk #basla,#stage.yuk #uyari{display:none}#stage.yuk #yipucu{margin-bottom:46px;font-size:22px;font-weight:500;color:#d8d1bf}#stage:not(.yuk) #ybas{visibility:hidden}
 #hata{width:100%}
 
+/* Dil seçimi: her dil kendi adıyla */
+.diller{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px}.diller button{min-height:44px;min-width:44px;padding:0 7px;font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#c9c2b0;background:none;border:0;width:auto;margin:0}.diller button[aria-pressed=true]{color:#ffc94d;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+#dilAcilis{margin-top:10px}#dilAyar{flex-wrap:nowrap;justify-content:space-between;gap:0;margin:0 0 12px}#dilAyar button{min-width:0;padding:0 1px;font-size:min(18px,calc(var(--w,390px)*.045))}#stage.yuk #dilAcilis{display:none}
+
 /* Ayarlar */
 #ayar{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px calc(18px + env(safe-area-inset-bottom));background:rgba(2,3,4,.86);overflow:auto}
 #ayar h2{margin:auto 0 18px;font-size:52px;line-height:.9;font-weight:800}#ayar h3{margin:14px 0 4px;font-size:20px;font-weight:600}#ayar p{margin:0 0 20px;font-size:19px;line-height:1.28;color:#d5cebc}
@@ -79,3 +83,4 @@ section{z-index:5}
 #dik{display:none;position:fixed;inset:0;z-index:50;background:#020304;place-content:center;text-align:center;gap:6px}#dik b{font-weight:800;font-size:34px;line-height:1}#dik span{font-size:19px;color:#d5cebc}@media (orientation:landscape) and (max-height:480px){#dik{display:grid}}
 @media (max-height:640px){#kanca{font-size:18px;margin:5px 0 9px}#bol button{min-height:46px}#bol b{font-size:19px}.ana{min-height:54px;font-size:23px}.ikinci{min-height:40px;margin-top:2px}#sayac{margin:8px 0;font-size:16px}#sec{margin-bottom:8px;font-size:18px}#devam span{font-size:16px}.iki button{min-height:42px}.panel{padding-top:70px}#kapilar small{font-size:15px;margin-top:3px}}
 @media (prefers-reduced-motion:reduce){#grain,#aralik::after,#esik b,#basla{animation:none!important}#esik b{opacity:0}}
+@media(max-width:350px){#aset .seg button{font-size:16px;padding:0}#dilAcilis{flex-wrap:nowrap;gap:0 2px}#dilAcilis button{min-width:0;padding:0 4px;font-size:15px}}

@@ -1,6 +1,8 @@
 // Köy evi, avlu ve ahır. Ölçü birimi metre. Dış kapı z=0'da; ev z>0, avlu z<0, ahır z<-20.
 import './bulanik.js';
 import * as THREE from 'three';
+import { dil } from './dil.js';
+import { ugur } from './ugur.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -75,6 +77,7 @@ float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     cyl(.2, .22, .52, 5, .42, 3.55, M.iron, stat, 20); cyl(.24, .24, .03, 5, .69, 3.55, M.iron, stat, 20); for (let i = 0; i < 3; i++) rod(.018, [5 + Math.cos(i * 2.1) * .15, .18, 3.55 + Math.sin(i * 2.1) * .15], [5 + Math.cos(i * 2.1) * .2, 0, 3.55 + Math.sin(i * 2.1) * .2], M.iron); cyl(.06, .06, 1.35, 5, 1.38, 3.55, M.tin, stat, 14); rod(.06, [5, 2.05, 3.55], [5.6, 2.05, 3.55], M.tin); solid(4.75, 5.25, 3.3, 3.8); box(.8, .012, .8, 5, .01, 3.55, M.tin); cyl(.09, .07, .13, 5.02, .77, 3.52, M.tin, stat, 16);
     box(.72, .55, .42, 1.62, .28, 3.86, M.dark); box(.52, .4, .36, 1.62, .77, 3.86, M.black, stat, .03); const scr = box(.4, .3, .01, 1.62, .78, 3.67, std(0x1a2220, .15)); box(.56, .012, .4, 1.62, .98, 3.86, M.sheet); solid(1.2, 2, 3.6, 4.2);
     const ph = tex(128, (g, s) => { g.fillStyle = '#8f7f60'; g.fillRect(0, 0, s, s); for (const [x, y, r] of [[42, 52, 13], [84, 48, 14], [63, 78, 9]]) { g.fillStyle = '#1d1812'; g.fillRect(x - r * 1.3, y + r, r * 2.6, 60); g.fillStyle = '#c9b48c'; g.beginPath(); g.ellipse(x, y, r * .8, r, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, s, 10); }); box(.02, .46, .38, 5.52, 1.62, 2.1, M.dark); const p = new THREE.Mesh(new THREE.PlaneGeometry(.32, .4), lam(0xffffff, ph)); p.position.set(5.505, 1.62, 2.1); p.rotation.y = -Math.PI / 2; stat.add(p); const hal = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .95), M.k1); hal.position.set(3.7, 1.5, 4.12); hal.rotation.y = Math.PI; stat.add(hal);
+    if (dil !== 'tr') { const u = ugur(THREE, dil); u.position.set(1.188, 2.16, 1.95); u.rotation.y = -Math.PI / 2; scene.add(u); } else
     cyl(.07, .07, .012, 1.19, 2.16, 1.95, M.blue).rotation.z = Math.PI / 2; cyl(.045, .045, .014, 1.195, 2.16, 1.95, M.white).rotation.z = Math.PI / 2; cyl(.022, .022, .016, 1.2, 2.16, 1.95, M.black).rotation.z = Math.PI / 2; }
   // ---- Sofa (hol), mutfak, büyüklerin odası
   { box(.95, .012, 5.6, 0, .007, 3.9, M.k1); box(.05, .1, 1, -1.02, 1.55, 2.9, M.dark); for (let i = 0; i < 4; i++) rod(.012, [-1.02, 1.54, 2.55 + i * .22], [-.92, 1.58, 2.55 + i * .22], M.iron); const c = new THREE.Mesh(new THREE.CapsuleGeometry(.13, .62, 6, 12), M.dark); c.scale.z = 1.25; c.scale.x = .6; c.position.set(-.95, 1.12, 2.76); c.castShadow = true; stat.add(c); for (const [x, z, m] of [[-.88, .35, M.black], [-.74, .35, M.black], [.82, .38, M.red], [.95, .38, M.red]]) { const s = m === M.red ? .75 : 1; box(.09 * s, .06, .25 * s, x, .04, z, m, stat, .02); cyl(.045 * s, .045 * s, .1, x, .1, z - .07 * s, m); } solid(-1, -.68, .15, .5); box(.5, .7, .34, .82, .36, 6.95, M.wood); solid(.55, 1.1, 6.75, 7.2); box(.04, .62, .46, 1.02, 1.5, 3.4, M.dark); box(.01, .5, .34, .995, 1.5, 3.4, std(0x6f7f88, .08, null, .9));

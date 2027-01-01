@@ -1,5 +1,6 @@
 // Giriş: başlık ekranı, kaldığın yerden devam, bölüm seçimi
-import { menu, basla } from './kopru.js';
+import { t as tr } from './dil.js';
+import { menu, basla, dilKur } from './kopru.js';
 import { $, G, snd, warm, dondur } from './core.js';
 import { title, begin, fresh, PH } from './bolum1.js';
 import { begin2, fresh2, PH2 } from './bolum2.js';
@@ -12,9 +13,9 @@ async function boot(d) {
   if (menu) return basla(snd, g => { g.b === 2 ? begin2(!g.yeni && b || fresh2()) : begin(!g.yeni && a || fresh(), g.yeni || !a); dondur(); });
   title(a);
   // Kendi linkinden açıldı: bölüm düğmeleri
-  const p = $('play'), son = $('cardin').querySelector('small'), two = b || (done && !a), bas = f => () => { snd.start(); f(); }, alt = (yazi, f) => { const q = document.createElement('button'); q.className = 'alt'; q.textContent = yazi; q.onclick = bas(f); son.before(q); };
-  if (two) { $('cardin').querySelectorAll('.alt').forEach(x => x.remove()); $('cardin').querySelector('p').textContent = 'Bölüm 2: Gelin Alma'; p.textContent = b ? 'Devam et' : 'Bölüm 2’yi oyna'; p.onclick = bas(() => begin2(b || fresh2())); if (b) alt('Bölüm 2’yi baştan oyna', () => begin2(fresh2())); alt('Bölüm 1’i oyna', () => begin(fresh(), true)); } else alt('Bölüm 2’ye geç', () => begin2(fresh2()));
+  const p = $('play'), son = $('cardin').querySelector('small'), two = b || (done && !a), bas = f => () => { snd.start(); f(); }, alt = (yazi, f) => { const q = document.createElement('button'); q.className = 'alt'; q.textContent = tr(yazi); q.onclick = bas(f); son.before(q); };
+  if (two) { $('cardin').querySelectorAll('.alt').forEach(x => x.remove()); $('cardin').querySelector('p').textContent = tr('Bölüm 2: Gelin Alma'); p.textContent = tr(b ? 'Devam et' : 'Bölüm 2’yi oyna'); p.onclick = bas(() => begin2(b || fresh2())); if (b) alt('Bölüm 2’yi baştan oyna', () => begin2(fresh2())); alt('Bölüm 1’i oyna', () => begin(fresh(), true)); } else alt('Bölüm 2’ye geç', () => begin2(fresh2())); dilKur();
 }
 // Yazı tipi oyun başlamadan insin: ilk altyazıda harfler değişmesin
-for (const w of ['500', '600', '800', 'italic 500']) document.fonts?.load(w + ' 20px "Barlow Condensed"', 'aığşİ')?.catch(() => {});
+for (const w of ['500', '600', '800', 'italic 500']) document.fonts?.load(w + ' 20px "Barlow Condensed"', 'aığşİäöüßéèêçœ’')?.catch(() => {});
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ saved: G.saved })); !menu && hot?.ready ? hot.ready(boot) : boot(menu ? null : hot?.data);

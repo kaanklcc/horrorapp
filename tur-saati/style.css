@@ -87,3 +87,8 @@ button:focus-visible{outline:3px solid var(--sod);outline-offset:3px}
 .paper s{color:#a3211a;text-decoration-thickness:4px}.paper .kir{color:#a3211a}
 #pop{font-size:66px}
 @media(prefers-reduced-motion:reduce){#fener.uyar,#fener.acil{animation:none}}
+
+/* Dil seçimi: her dil kendi adıyla */
+.diller{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px}#card .diller button{display:inline-block;min-height:44px;min-width:44px;padding:0 7px;font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#c9c2b0;background:none;border:0;width:auto;margin:0}#card .diller button[aria-pressed=true]{color:#ffc94d;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+#cardin .diller{margin-top:14px;justify-content:flex-start}#card .diller button{padding:0 14px 0 0}
+@media(max-width:350px){.seg button{font-size:15px;padding:0 1px}.set{grid-template-columns:96px 1fr}}

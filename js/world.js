@@ -1,6 +1,8 @@
 // Ev, sokak ve ışıklar. Ölçü birimi metre. Dış kapı z=0'da, sokak z<0 tarafında.
 import './bulanik.js';
 import * as THREE from 'three';
+import { t as tr, dil, cizgiler } from './dil.js';
+import { ugur } from './ugur.js';
 import { buildLower } from './altkat.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -156,7 +158,7 @@ float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
   box(.02, .8, .5, -.93, 1.45, 1, M.brass); const mir = box(.02, .74, .44, -.92, 1.45, 1, std(0x39444a, .08, null, .9));
   box(.03, .06, 1.3, .92, 1.75, 1.15, M.dark); solid(-.95, -.6, .5, 1.5); solid(.72, 1, .55, 1.75);
   for (const [z, c, l] of [[.7, 0x2d3a35, .95], [1, 0x4b3524, .8], [1.28, 0x222a3b, 1.05]]) box(.14, l, .24, .84, 1.72 - l / 2, z, lam(c), root, .06);
-  const nz = new THREE.Group(); nz.position.set(0, 2.32, .075); scene.add(nz); // nazar boncuğu
+  const nz = new THREE.Group(); nz.position.set(0, 2.32, .075); scene.add(nz); if (dil !== 'tr') { const u = ugur(THREE, dil); u.position.z = .006; nz.add(u); } else // nazar boncuğu
   [[.075, 0x123a9c], [.05, 0xe9eef2], [.033, 0x57b0dd], [.017, 0x05070c]].forEach(([r, c], i) => { const k = cyl(r, r, .012, 0, 0, i * .006, std(c, .2), nz, 24); k.rotation.x = Math.PI / 2; });
   // Duvar saati, sigorta kutusu, koridor sonu
   const ck = new THREE.Group(); ck.position.set(-.925, 1.85, 4.45); ck.rotation.y = Math.PI / 2; scene.add(ck);
@@ -229,7 +231,7 @@ float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
 
   // Camdaki buğu ve parmakla yazılmış yazı
   const fogT = tex(256, (g, q) => { g.clearRect(0, 0, q, q); const gr = g.createRadialGradient(128, 120, 20, 128, 128, 126); gr.addColorStop(0, 'rgba(206,216,220,.85)'); gr.addColorStop(.6, 'rgba(190,202,208,.6)'); gr.addColorStop(1, 'rgba(190,202,208,0)'); g.fillStyle = gr; g.fillRect(0, 0, q, q); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 15; g.lineCap = g.lineJoin = 'round'; g.filter = 'blur(1.5px)';
-    const L = (...p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }; L([58, 172], [84, 78], [112, 170]); L([68, 138], [104, 135]); g.beginPath(); g.arc(166, 124, 36, -.9, .9, true); g.stroke(); L([160, 162], [168, 178], [154, 190]); g.lineWidth = 5; L([84, 175], [85, 214]); L([188, 158], [190, 196]); }); fogT.repeat.set(1, 1);
+    const L = (...p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }; if (dil === 'tr') { L([58, 172], [84, 78], [112, 170]); L([68, 138], [104, 135]); g.beginPath(); g.arc(166, 124, 36, -.9, .9, true); g.stroke(); L([160, 162], [168, 178], [154, 190]); g.lineWidth = 5; L([84, 175], [85, 214]); L([188, 158], [190, 196]); } else { const P = cizgiler({ de: 'AUF', fr: 'OUVRE' }[dil] || 'OPEN', 62, dil === 'de' ? 84 : 94, 132, dil === 'de' ? 78 : 60); g.lineWidth = dil === 'de' ? 12 : 9; P.forEach(p => L(...p)); g.lineWidth = 5; for (const i of [0, P.length - 1]) { const [x, y] = P[i].reduce((a, b) => b[1] > a[1] ? b : a); L([x, y], [x + 1, y + 38]); } } }); fogT.repeat.set(1, 1);
   const fog = new THREE.Mesh(new THREE.PlaneGeometry(.62, .62), new THREE.MeshBasicMaterial({ map: fogT, transparent: true, opacity: 0, depthWrite: false })); fog.position.set(3.1, 1.52, .004); scene.add(fog);
 
   // Ele alınabilen eşyalar: aynı model hem evde hem elde kullanılır
@@ -352,7 +354,7 @@ float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
   const moto = new THREE.Group(); moto.position.set(1.5, -.1, -4.6); moto.rotation.y = -.5; street.add(moto);
   for (const x of [-.6, .6]) { const w = new THREE.Mesh(new THREE.TorusGeometry(.2, .065, 10, 24), M.black); w.position.set(x, .27, 0); moto.add(w); }
   const red = std(0x5d1410, .3); box(.9, .16, .26, 0, .42, 0, red, moto, .06); box(.5, .3, .26, .35, .62, 0, red, moto, .08); box(.16, .6, .3, -.52, .72, 0, red, moto, .05); box(.05, .05, .62, -.5, 1.06, 0, M.black, moto); box(.55, .1, .28, .3, .81, 0, M.black, moto, .04);
-  const sign = tex(256, (g, s) => { g.fillStyle = '#20382f'; g.fillRect(0, 0, s, s); g.fillStyle = '#e8dcb8'; g.textAlign = 'center'; g.font = '700 58px sans-serif'; g.fillText('GECE', s / 2, 118); g.fillText('LOKMA', s / 2, 180); });
+  const sign = tex(256, (g, s) => { g.fillStyle = '#20382f'; g.fillRect(0, 0, s, s); g.fillStyle = '#e8dcb8'; g.textAlign = 'center'; g.font = '700 58px sans-serif'; g.fillText(tr('GECE'), s / 2, 118, s - 24); g.fillText(tr('LOKMA'), s / 2, 180, s - 24); });
   box(.5, .48, .5, .5, 1.12, 0, std(0xffffff, .5, null), moto).material = new THREE.MeshStandardMaterial({ map: sign, roughness: .4 });
   moto.children.at(-1).geometry = new THREE.BoxGeometry(.5, .48, .5);
   const hl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffe2b0, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false })); hl.scale.set(.7, .7, 1); hl.position.set(-.64, .9, 0); moto.add(hl);
