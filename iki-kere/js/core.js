@@ -5,6 +5,7 @@ import { buildWorld, room } from './world.js';
 import { buildPerson, buildCrowd } from './people.js';
 import { buildSound } from './sound.js';
 import { buildArms } from './el.js';
+import { korku } from './korku.js';
 
 export { THREE, room };
 export const $ = id => document.getElementById(id), stage = $('stage'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -51,14 +52,13 @@ snd.onbeat = v => { if (!calm && AY.vib && !snd.muted && v > .5 && navigator.use
 snd.onhit = v => { if (!calm && AY.vib && !snd.muted && navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.([70, 40, 180 * Math.min(1, v) | 0]); } catch {} };
 export const near2 = (p, d) => Math.hypot(p.x - cam.pos.x, p.z - cam.pos.z) < d;
 export const facing = (p, c) => { const x = p.x - cam.pos.x, z = p.z - cam.pos.z, l = Math.hypot(x, z) || 1; return (-Math.sin(cam.yaw) * x - Math.cos(cam.yaw) * z) / l > c; };
-const swing = k => { const o = W.idoor[k].t < .5; W.setInner(k, o, false, 2.2); o ? snd.creak(.1, .07) : (snd.creak(0, .04, 6), until(() => W.idoor[k].a < .08).then(() => snd.knock(1, 0, .3))); };
 
 // ---------- Eldeki bekçi saati
 export const held = new THREE.Group(); camera.add(held); held.visible = false; export const hand = { k: 0, has: false };
 { const c = W.lantern(); c.scale.setScalar(.95); held.add(c); hand.lamp = c; held.traverse(m => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = false; if (m.material.isMeshStandardMaterial && !m.material.transparent) m.material = new THREE.MeshStandardMaterial({ color: m.material.color, roughness: m.material.roughness, metalness: .2, emissive: m.material.color, emissiveIntensity: .16 }); }); }
 
 // ---------- Kamera
-export const cam = { ey: 0, pos: V(0, 1.14, 3), yaw: 0, pitch: 0, by: 0, bp: 0, lim: null, move: null, turn: null, shake: 0, fov: 76, back: false, bk: 0, deep: 0 };
+export const cam = { ey: 0, pos: V(0, 1.14, 3), yaw: 0, pitch: 0, by: 0, bp: 0, lim: null, move: null, turn: null, shake: 0, fov: 76, back: false, bk: 0 };
 export const aim = (from, to) => { const d = to.clone().sub(from); return [Math.atan2(-d.x, -d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))]; };
 export const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b)); // a'yı b'ye en yakın tura getir
 export function turnTo(look, s = .7) { const [y, p] = aim(cam.move ? cam.move.b : cam.pos, look); cam.turn = { y0: cam.yaw, p0: cam.pitch, y1: near(y, cam.yaw), p1: p, k: 0, s }; }
@@ -71,11 +71,46 @@ export const can = () => F.go && !F.busy && !hid.spot && !cam.move && !over;
 function push(b, p = cam.pos, R0 = .2) { const x = clamp(p.x, b[0], b[1]), z = clamp(p.z, b[2], b[3]), dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d >= R0) return; if (d > 1e-5) { p.x = x + dx / d * R0; p.z = z + dz / d * R0; } else { const o = [p.x - b[0], b[1] - p.x, p.z - b[2], b[3] - p.z], m = o.indexOf(Math.min(...o)); if (m === 0) p.x = b[0] - R0; if (m === 1) p.x = b[1] + R0; if (m === 2) p.z = b[2] - R0; if (m === 3) p.z = b[3] + R0; } }
 // Korkulan yere yaklaştıkça adımlar ağırlaşır
 const creep = () => { if (!F.creep || F.run) return 1; const q = room(F.creep) === room(cam.pos); return q ? .5 + .5 * clamp((Math.hypot(F.creep.x - cam.pos.x, F.creep.z - cam.pos.z) - 1.2) / 2.6, 0, 1) : 1; };
+// ---------- Kapı kanadı: holden itilir, odadan çekilir. Açıyı oyuncunun gücü belirler; bırakınca kapı olduğu yerde kalır
+// u: odaya doğru, w: menteşeden kola doğru. Kanat açısı 0 kapalı, 1.5 duvara dayalı
+export const UP = V(0, 1, 0); const BOY = .88, KOL = .42, GOVDE = .235, eg = V(), en = V(), eu = V();
+const kanat = k => { const d = W.idoor[k], x0 = (d.shut[0] + d.shut[1]) / 2; return { k, d, x0, s: Math.sign(x0), hz: d.shut[3] }; };
+const cevir = (d, a) => { if ((d.ses = (d.ses || 0) + Math.abs(a - d.a)) > .15) { d.ses = 0; snd.creak(.1, .07 + .1 * snd.tension, 4); } d.a = d.t = a; d.g.rotation.y = d.dir * a; W.refresh(); };
+// Oyuncunun eli: iterken avuç kapıda, çekerken kolda. Fener sağ eldeyse yalnız sol el kullanılır
+// Sahnelerde bir kapı parçasına tutunan el. p ve n kapının kendi ölçüsünde
+export const tutun = (a, g, p, n, up = UP, pose = 'tut', sp = 9) => el.on(a, q => { g.updateWorldMatrix(true, false); g.localToWorld(eg.copy(typeof p === 'function' ? p() : p)); el.to(q, eg, en.copy(n).transformDirection(g.matrixWorld), eu.copy(up).transformDirection(g.matrixWorld), pose); }, sp);
+let ek = null; function elKapi(K, dt, cek, m = .5) {
+  if (!K) { if (ek && (ek.bos += dt) > .16) { for (const [a, n] of ek.L) el.drop(a, 7, n); ek = null; } return; } if (ek && ek.k === K.k && ek.cek === cek) { ek.bos = 0; ek.m += (clamp(m, .3, .68) - ek.m) * Math.min(1, dt * 5); return; }
+  if (ek) for (const [a, n] of ek.L) el.drop(a, 9, n); const E = ek = { k: K.k, cek, bos: 0, m: clamp(m, .3, .68), L: [] }, yan = cek ? K.s : -K.s, koy = (p, pose) => q => { K.d.g.updateWorldMatrix(true, false); K.d.g.localToWorld(eg.copy(p())); el.to(q, eg, en.set(yan, 0, 0).transformDirection(K.d.g.matrixWorld), UP, pose); }, P = V();
+  const ekle = (a, f) => { el.on(a, f, 13); E.L.push([a, a.n]); }; if (cek) ekle(hand.has || K.s > 0 ? el.L : el.R, koy(() => P.set(yan * .064, 1, -.8), 'tut')); else { const sag = V(), sol = V(); ekle(el.L, koy(() => sol.set(yan * .03, 1.0, -E.m - K.s * .085), 'duz')); if (!hand.has) ekle(el.R, koy(() => sag.set(yan * .03, 1.06, -E.m + K.s * .085), 'duz')); }
+}
+function kanatlar(dt, ox, oz) {
+  let iten = null, im = 0; for (const k in W.idoor) {
+    const K = kanat(k), { d, x0, s, hz } = K, p = cam.pos; let u = (p.x - x0) * s, w = hz - p.z; if (Math.abs(u) > 1.5 || w < -.5 || w > 1.5) continue; const u0 = (ox - x0) * s, w0 = hz - oz, serbest = !F.jam && F.locked !== k && Math.abs(d.t - d.a) < .02;
+    const uzak = (a, x, y) => y * Math.sin(a) - x * Math.cos(a), e0 = uzak(d.a, u0, w0), e1 = uzak(d.a, u, w), m = u * Math.sin(d.a) + w * Math.cos(d.a), hiz = (Math.abs(e0) - Math.abs(e1)) / dt; // e > 0: hol tarafı
+    if (serbest && m > .04 && m < BOY + .12 && hiz > .12) {
+      if (e0 > 0 && e1 < KOL && d.a < 1.44) { // it: kanat kol boyu önde gider
+        const r = Math.hypot(u, w), son = Math.min(1.5, Math.atan2(u, w) + Math.asin(Math.min(1, KOL / r))), guc = (F.run ? 5 : d.a < .2 ? .5 : 1.35) * clamp(hiz / 1.1, .35, 1); if (d.a < .01) snd.latch(0, .6); iten = K; im = m;
+        if (son > d.a) cevir(d, Math.min(son, d.a + guc * dt)); const sinir = Math.min(KOL, e0), n0 = uzak(d.a, u0, w0), n1 = uzak(d.a, u, w); if (n1 < sinir && n0 > n1) { const f = Math.min(1, (sinir - n1) / (n0 - n1)); u += (u0 - u) * f; w += (w0 - w) * f; } if (d.a > 1.2) { d.t = 1.5; d.sp = 1.4; }
+      } else if (e0 < 0 && e1 > -.5 && d.a < 1) { F.cek = { k, u: u0, w: w0, a: d.a, bos: 0 }; if (!F.cekti) { F.cekti = 1; if (!S.cekti) { S.cekti = 1; toast('Kapı sana doğru açılıyor: çubuğu geri çek'); } } snd.latch(0, .6); vel.set(0, 0, 0); p.x = ox; p.z = oz; return; }
+    }
+    // Gövde hiçbir açıda kanadın içine giremez
+    const sa = Math.sin(d.a), ca = Math.cos(d.a), q = clamp(u * sa + w * ca, 0, BOY), dx = u - q * sa, dy = w - q * ca, r = Math.hypot(dx, dy); if (r < GOVDE && r > 1e-4) { u += dx / r * (GOVDE - r); w += dy / r * (GOVDE - r); } p.x = x0 + s * u; p.z = hz - w;
+  }
+  elKapi(iten, dt, false, im);
+}
+// Çek: el kolda, kanat açıldıkça bir adım geri ve yana çekilirsin
+function cekis(dt, x, y) {
+  const C = F.cek, K = kanat(C.k), { d, x0, s, hz } = K, g = Math.min(1, Math.hypot(x, y)), guc = g < .2 ? 0 : (y < -.2 ? 1.7 : .85) * (d.a < .18 ? .42 : 1) * (F.run ? 2.4 : 1) * g; C.bos = guc ? 0 : C.bos + dt; vel.set(0, 0, 0);
+  const birak = () => { F.cek = null; elKapi(null, 1); }; if (F.jam || F.locked === C.k || C.bos > 1.2) return birak(); if (guc) cevir(d, d.a + guc * dt); elKapi(K, dt, true);
+  const q = C.a > .72 ? 1 : clamp((d.a - C.a) / (.78 - C.a), 0, 1), e = q * q * (3 - 2 * q), k = Math.min(1, dt * 9); cam.pos.x += (x0 + s * (C.u + (.82 - C.u) * e) - cam.pos.x) * k; cam.pos.z += (hz - (C.w + (1.02 - C.w) * e) - cam.pos.z) * k;
+  if (guc && !drag) { const b = clamp((d.a - .42) / .4, 0, 1), sa = Math.sin(d.a), ca = Math.cos(d.a), [yy, pp] = aim(cam.pos, V(x0 + s * (.74 * sa * (1 - b) - .2 * b), 1.02 + .06 * b, hz - .74 * ca * (1 - b) - .55 * b)), r = Math.min(1, dt * (b ? 3.6 : 5)); cam.yaw += (near(yy, cam.yaw) - cam.yaw) * r; cam.pitch += (pp - cam.pitch) * r; } if (d.a > 1.1) { d.t = 1.5; d.sp = 1.6; birak(); }
+}
 function walkStep(dt) {
   let x = stick.x + (keys.d || keys.D ? 1 : 0) - (keys.a || keys.A ? 1 : 0), y = stick.y + (keys.w || keys.W ? 1 : 0) - (keys.s || keys.S ? 1 : 0); if (!can()) x = y = 0; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
   const kb = F.sneak && !stick.id && !stick.x && !stick.y && !keys.Shift ? .55 : 1, sp = (F.run ? 2.75 : 1.75) * (F.slow || 1) * creep() * kb, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), k = Math.min(1, dt * 9); vel.x += ((c * x - s * y) * sp - vel.x) * k; vel.z += ((-s * x - c * y) * sp - vel.z) * k;
-  if (!can()) return 0; const ox = cam.pos.x, oz = cam.pos.z; cam.pos.x += vel.x * dt; cam.pos.z += vel.z * dt;
-  for (const k in W.idoor) { const d = W.idoor[k], [a, b, z0, z1] = d.shut; if (d.t < .5 && d.a < .12 && !F.jam && F.locked !== k && cam.pos.z > z0 && cam.pos.z < z1 && Math.abs(cam.pos.x - (a + b) / 2) < R0 + .12 && Math.sign((a + b) / 2 - cam.pos.x) * vel.x > .5) swing(k); } // kapıya yürüyünce açılır
+  if (!can()) { F.cek = null; elKapi(null, dt); return 0; } const ox = cam.pos.x, oz = cam.pos.z; if (!F.cek) { cam.pos.x += vel.x * dt; cam.pos.z += vel.z * dt; }
+  if (F.cek) cekis(dt, x, y); else kanatlar(dt, ox, oz);
   const extra = W.blocks(); for (let i = 0; i < 2; i++) { for (const b of W.solids) push(b); for (const b of extra) push(b); }
   const d = Math.hypot(cam.pos.x - ox, cam.pos.z - oz); stride += d; const L = F.run ? .85 : .56; if (stride > L) { stride -= L; foot ^= 1; const q = room(cam.pos); snd.step((F.run ? .95 : F.sneak ? .2 + .3 * Math.hypot(vel.x, vel.z) : .55), foot ? .12 : -.12, false, false, q === 'y' || q === 'b'); emit('step'); }
   cam.pos.y += (EY - cam.pos.y) * Math.min(1, dt * 6); return calm ? 0 : Math.sin(stride / L * Math.PI) * .026 * Math.min(1, d / dt / 1.2 || 0);
@@ -211,26 +246,19 @@ export const clock = s => { $('clock').textContent = s; };
 // ---------- Kayıt ve yeniden başlatma: bölüm dosyası G üzerinden bağlanır
 export let S = {}; export let over = false; export const G = { begin: null, retry: () => {}, key: 'iki-kere-1' };
 export const setS = s => { S = s; }, store = s => { G.saved = structuredClone(s); try { localStorage.setItem(G.key, JSON.stringify(s)); } catch {} }, checkpoint = cp => { S.cp = cp; store(S); };
-export const reset = () => { waiters = []; over = false; for (const k of kollar) k.clear(); endStick(); vel.set(0, 0, 0); };
+export const reset = () => { KO.iptal(); waiters = []; over = false; for (const k of kollar) k.clear(); endStick(); vel.set(0, 0, 0); };
 export async function caught(why) {
-  if (over || F.gone) return; F.gone = over = true; if (F.pryk) ease[F.pryk] = (ease[F.pryk] || 0) + 1; snd.strings = 0; waiters = []; clearUI(); for (const k of kollar) k.clear(); F.go = false; F.busy = true; snd.tension = 1; hid.spot = null; hid.lid = 0; $('lids').style.opacity = 0;
-  crowd.set(false); for (const m of [anne, baba]) m.hide(); snd.fest(0); cam.move = cam.turn = null; cam.lim = null; cam.bk = 0; cam.deep = 0; over = false; F.go = true; await jump(1.15, { keep: 1 }); over = true; F.go = false; $('fade').style.opacity = 1; await wait(1.1); man.hide(); snd.tension = .1; F.fails = (F.fails || 0) + 1;
+  if (over || F.gone || F.js) return; F.gone = over = true; if (F.pryk) ease[F.pryk] = (ease[F.pryk] || 0) + 1; snd.strings = 0; waiters = []; clearUI(); for (const k of kollar) k.clear(); F.go = false; F.busy = true; snd.tension = 1; hid.spot = null; hid.lid = 0; $('lids').style.opacity = 0;
+  crowd.set(false); for (const m of [anne, baba]) m.hide(); snd.fest(0); cam.move = cam.turn = null; cam.lim = null; cam.bk = 0; over = false; F.go = true; await G.olum(); over = true; F.go = false; $('fade').style.opacity = 1; await wait(1.1); man.hide(); snd.tension = .1; F.fails = (F.fails || 0) + 1;
   card(`<h1>Seni aldı</h1><p>${why}</p><button id="again">Bu andan yeniden dene</button><button class="alt" id="new">Baştan başla</button>`, true); $('again').onclick = () => G.begin(G.saved); $('new').onclick = () => G.begin(G.fresh(), true);
 }
-// ---------- Jumpscare: yalnızca yüzü, bir anda bütün ekranda. world: olduğu yerde (dolabın aralığından), yoksa simsiyah boşlukta
-export async function jump(sec = .8, o = {}) {
-  if (over) return; const g = man.g, K = ['look', 'light', 'smile', 'smileT', 'dy', 'lean', 'walk', 'stare', 'tilt', 'tiltT', 'headDown', 'run', 'evil', 'sit', 'shut'], sv = K.map(k => man[k]), vis = g.visible, px = g.position.x, pz = g.position.z, ry = g.rotation.y, had = hand.has, b0 = F.busy, f0 = cam.fov, q0 = cam.pitch, lim = cam.lim, on = pl.on;
-  F.busy = true; endStick(); vel.set(0, 0, 0); sub.textContent = ''; cam.lim = null; if (!o.world) { cam.deep = 40; cam.pitch = 0; hand.has = false; pl.on = false; } snd.hushFest?.(sec + 1.4); man.show(0, 0, 0); const bg = W.scene.background.getHex(), kc = man.key.color.getHex(), eye = V(); if (!o.world) W.scene.background.setHex(0); man.key.color.setHex(0xdfe2d6); man.under = 1; man.head.rotation.set(0, 0, 0); Object.assign(man, { look: eye, light: .62, lowLight: false, reach: null, shut: false, evil: 1, sit: false, smile: 1, smileT: 1, lean: 0, walk: 0, run: 0, stare: 1, headDown: 0, scream: 1, wide: .5 });
-  const t0 = t; snd.jump(o.v || 1); $('fade').style.opacity = 0; await until(() => {
-    const s = t - t0, k = Math.min(1, s / .11), d = (o.world || .4) + .3 * (1 - k), fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), j = calm ? 0 : 1; g.position.x = cam.pos.x + fx * d; g.position.z = cam.pos.z + fz * d; g.rotation.y = cam.yaw + j * Math.sin(t * 57) * .07; man.tilt = .1 + j * Math.sin(t * 43) * .09; eye.copy(cam.pos).setY(cam.pos.y - cam.deep); man.dy = cam.pos.y - man.H - cam.deep + j * Math.sin(t * 71) * .006; cam.shake = calm ? 0 : .035; cam.fov = f0 + (60 - f0) * k; return s > sec;
-  });
-  if (o.cut !== 0) $('fade').style.opacity = 1; K.forEach((k, i) => { man[k] = sv[i]; }); man.scream = 0; man.under = 0; man.key.color.setHex(kc); W.scene.background.setHex(bg); g.position.set(px, 0, pz); g.rotation.y = ry; if (!vis) man.hide(); cam.deep = 0; cam.fov = f0; cam.pitch = q0; cam.lim = lim; hand.has = had; pl.on = on; snd.hush = Math.max(snd.hush, 1); if (o.keep) return; if (o.cut !== 0) { await wait(o.cut || .4); $('fade').style.opacity = 0; } F.busy = b0;
-}
+// Korku anlarının ortak düzeni; anların kendisi anlar.js'te
+export const KO = korku({ W, cam, F, snd, $, calm, until, wait, endStick, vel, el, pl, hand, aim, cast, t: () => t, over: () => over, man: () => man, ten: 0x9b9184, tirnak: 0x3d3226, kol: 0x5e2f30, parmak: 1.22 });
 
 // ---------- Kapı boğuşmaları. Yakalandıkça bir sonraki deneme biraz kolaylaşır
 export const ease = {}; const soft = k => 1 - .2 * Math.min(2, ease[k] || 0), lost = (k, why) => { ease[k] = (ease[k] || 0) + 1; return caught(why); };
 // Oyuncunun elleri: itilen kapıda iki avuç yapışık durur. Yerler kapının kendi ölçüsünde; kapı dönünce el de döner
-const pq = V(), nq = V(), UP = V(0, 1, 0); let lift = 0;
+const pq = V(), nq = V(); let lift = 0;
 const arms = H => { if (!H) return; for (const [h, a] of [[H.r, el.R], [H.l, el.L]]) el.on(a, a => { H.g.updateWorldMatrix(true, false); H.g.localToWorld(pq.copy(h)); nq.copy(H.n).transformDirection(H.g.matrixWorld); el.to(a, pq, nq, UP, 'duz', lift); }, 15); };
 const still = () => { F.busy = true; endStick(); vel.set(0, 0, 0); cam.lim = null; };
 export const doorSet = k => (v, j = 0) => { const d = W.idoor[k]; d.t = d.a = (1 - v) * .85; d.g.rotation.y = d.dir * (d.a + j); W.refresh(); };
@@ -260,7 +288,7 @@ export async function rams(key, o = {}) {
   }
   end = true; b.hidden = true; b.className = ''; D.set(1); el.off(4);
 }
-export function clearUI() { $('hide').className = ''; ch.replaceChildren(); sub.textContent = ''; $('toast').style.opacity = 0; cam.deep = 0; cam.back = false; for (const i of ['timer', 'hold', 'hide', 'phone', 'mute', 'skip', 'back']) $(i).hidden = true; $('red').style.opacity = 0; $('dread').style.opacity = 0; snd.focus = 0; $('cap').style.opacity = 0; goal(''); count(''); hid.on = false; }
+export function clearUI() { $('hide').className = ''; ch.replaceChildren(); sub.textContent = ''; $('toast').style.opacity = 0; cam.back = false; for (const i of ['timer', 'hold', 'hide', 'phone', 'mute', 'skip', 'back']) $(i).hidden = true; $('red').style.opacity = 0; $('dread').style.opacity = 0; snd.focus = 0; $('cap').style.opacity = 0; goal(''); count(''); hid.on = false; }
 
 // ---------- Döngü
 function tick(dt) {
@@ -271,12 +299,12 @@ function tick(dt) {
   let bob = 0;
   if (m) { m.k = Math.min(1, m.k + dt / m.s); cam.pos.lerpVectors(m.a, m.b, ease(m.k)); if (m.k >= 1) cam.move = null; } else { bob = walkStep(dt); if (!F.dread && can()) { const c = creep(), f = F.fov || 76 - 14 * (1 - c) * 2; cam.fov += (f - cam.fov) * Math.min(1, dt * 1.6); $('dread').style.opacity = (1 - c) * 1.3; } }
   if (cam.lim && !cam.turn) { cam.yaw = clamp(cam.yaw, cam.by - cam.lim[0], cam.by + cam.lim[0]); cam.pitch = clamp(cam.pitch, cam.bp - cam.lim[1], cam.bp + cam.lim[1]); }
-  cam.shake *= Math.exp(-dt * 5); const j = cam.shake; camera.position.copy(cam.pos); camera.position.y += bob + (calm ? 0 : Math.sin(t * 1.3) * .004) - cam.deep; for (const m of [anne, baba, cin, yenge]) if (m !== man) m.light = 0; { const run = !!F.chase && F.go && !over; $('back').hidden = !run || !can(); cam.bk += ((run && cam.back && can() ? 1 : 0) - cam.bk) * Math.min(1, dt * 14); if (cam.bk < .002) cam.bk = 0; } camera.rotation.set(cam.pitch + (Math.random() - .5) * j, cam.yaw + cam.bk * Math.PI + (Math.random() - .5) * j, 0);
+  cam.shake *= Math.exp(-dt * 5); const j = cam.shake; camera.position.copy(cam.pos); camera.position.y += bob + (calm ? 0 : Math.sin(t * 1.3) * .004); for (const m of [anne, baba, cin, yenge]) if (m !== man) m.light = 0; { const run = !!F.chase && F.go && !over; $('back').hidden = !run || !can(); cam.bk += ((run && cam.back && can() ? 1 : 0) - cam.bk) * Math.min(1, dt * 14); if (cam.bk < .002) cam.bk = 0; } camera.rotation.set(cam.pitch + (Math.random() - .5) * j, cam.yaw + cam.bk * Math.PI + (Math.random() - .5) * j, 0);
   if (camera.fov !== cam.fov) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
   W.adapt += ((!W.power && !pl.on ? 1 : hid.spot ? .8 : 0) - W.adapt) * Math.min(1, dt * .6);
   pl.intensity += ((pl.on && F.go ? 9.5 * (.93 + .07 * Math.sin(t * 9) * Math.sin(t * 3.3)) * (F.close || 1) : 0) - pl.intensity) * Math.min(1, dt * (pl.on ? 7 : 26)); pl.shadow.autoUpdate = pl.intensity > .5; stealth(dt); G.tick?.(dt);
-  held.visible = !!F.go && !over && !hid.spot && hand.has && $('phone').hidden; hand.low = (hand.low || 0) + ((el.R.want ? 1 : 0) - (hand.low || 0)) * Math.min(1, dt * 9); held.position.set(.105 - .02 * bob, -.29 + (cam.move ? -.02 : bob * .6) - .34 * hand.low, -.36); held.rotation.z = Math.sin(t * 2.6) * .05 * (1 + bob * 20); hand.lamp.fl.scale.y = 1.8 + .3 * Math.sin(t * 13);
-  for (const m of [anne, baba, cin, yenge]) m.update(dt, t); for (const k of kollar) k.update(dt, over || cam.deep > 0 || !$('phone').hidden, calm); man.lit(); if (crowd.on) { crowd.tick?.(dt); crowd.write(); } W.update(dt, t, cam.pos); const yd = 'yb'.includes(room(cam.pos)); snd.update(dt, t, { open: yd, tv: [0, 0], tap: [0, 0] }); ambience();
+  held.visible = !!F.go && !over && !hid.spot && hand.has && $('phone').hidden; hand.low = (hand.low || 0) + ((el.R.want ? 1 : F.cek ? .5 : 0) - (hand.low || 0)) * Math.min(1, dt * 9); held.position.set(.105 - .02 * bob, -.29 + (cam.move ? -.02 : bob * .6) - .34 * hand.low, -.36); held.rotation.z = Math.sin(t * 2.6) * .05 * (1 + bob * 20); hand.lamp.fl.scale.y = 1.8 + .3 * Math.sin(t * 13);
+  for (const m of [anne, baba, cin, yenge]) m.update(dt, t); for (const k of kollar) k.update(dt, over || F.js || !$('phone').hidden, calm); man.lit(); if (crowd.on) { crowd.tick?.(dt); crowd.write(); } W.update(dt, t, cam.pos); const yd = 'yb'.includes(room(cam.pos)); snd.update(dt, t, { open: yd, tv: [0, 0], tap: [0, 0] }); ambience();
 }
 // Yer yüzünden ses şiddeti ve yönü; duvar arkası kısılır
 export function loc(p) { seg.copy(p).applyMatrix4(camera.matrixWorldInverse); const d = Math.hypot(seg.x, seg.z), q = room(p) === room(cam.pos) ? 1 : .42; return [q / (1 + d * d * .11), clamp(seg.x / (d + .8), -.9, .9)]; }

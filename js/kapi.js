@@ -1,20 +1,7 @@
-// Ekrana fırlayan yüz, kapı boğuşmaları ve sıkışmış kapı. İki bölüm de buradan kullanır.
+// Kapı boğuşmaları ve sıkışmış kapı. İki bölüm de buradan kullanır.
 export function buildFight(X) {
   const { $, V, F, W, man, cam, hid, snd, pl, grip, calm, clamp, until, wait, holder, masher, goal, mood, fly, endStick, vel, caught, el } = X, T = () => X.t;
   const shake = v => { if (!calm) cam.shake = Math.max(cam.shake, v); };
-
-  // ---------- Jumpscare: simsiyah ekranda yalnızca yüzü. Sahneyi olduğu gibi geri verir
-  async function jump(sec = .8, o = {}) {
-    if (X.over) return; const g = man.g, K = ['look', 'light', 'torchOn', 'smile', 'smileT', 'dy', 'lean', 'low', 'walk', 'stare', 'tilt', 'tiltT', 'headDown', 'run'], sv = K.map(k => man[k]), vis = g.visible, px = g.position.x, pz = g.position.z, ry = g.rotation.y;
-    const b0 = F.busy, f0 = cam.fov, q0 = cam.pitch, lim = cam.lim, on = pl.on, ad = W.adapt, UI = ['hide', 'peep', 'top'].map(i => [$(i), $(i).hidden]), rd = $('red').style.opacity, bg = W.scene.background.getHex(), kc = man.key.color.getHex(), eye = V(), hw = man.arms[0].userData.h.visible;
-    F.busy = true; endStick(); vel.set(0, 0, 0); $('sub').textContent = ''; cam.lim = null; cam.deep = 40; cam.pitch = 0; pl.on = false; W.adapt = 0; W.flash = 0; $('red').style.opacity = 0; $('dread').style.opacity = 0; for (const [e] of UI) e.hidden = true;
-    man.show(0, 0, 0); W.scene.background.setHex(0); man.key.color.setHex(0xe8e4d2); man.under = 1; man.head.rotation.set(0, 0, 0); Object.assign(man, { look: eye, light: .55, torchOn: false, smile: 1, smileT: 1, lean: 0, low: false, walk: 0, run: 0, stare: 1, headDown: 0, tiltT: 0, scream: 1, wide: .5 });
-    const t0 = T(); snd.jump(o.v || 1); $('fade').style.opacity = 0; await until(() => {
-      const s = T() - t0, k = Math.min(1, s / .11), d = .4 + .3 * (1 - k), fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), j = calm ? 0 : 1; g.position.x = cam.pos.x + fx * d; g.position.z = cam.pos.z + fz * d; g.rotation.y = cam.yaw + j * Math.sin(T() * 57) * .07; man.tilt = .1 + j * Math.sin(T() * 43) * .09; eye.copy(cam.pos).setY(cam.pos.y - cam.deep); man.dy = cam.pos.y - 1.845 - cam.deep + j * Math.sin(T() * 71) * .006; cam.shake = calm ? 0 : .035; cam.fov = f0 + (60 - f0) * k; return s > sec;
-    });
-    $('fade').style.opacity = 1; K.forEach((k, i) => { man[k] = sv[i]; }); man.scream = 0; man.under = 0; man.key.color.setHex(kc); W.scene.background.setHex(bg); g.position.set(px, 0, pz); g.rotation.y = ry; if (!vis) man.hide(); man.arms[0].userData.h.visible = hw; cam.deep = 0; cam.fov = f0; cam.pitch = q0; cam.lim = lim; pl.on = on; W.adapt = ad; $('red').style.opacity = rd; for (const [e, h] of UI) e.hidden = h; snd.hush = Math.max(snd.hush, 1);
-    if (o.cut !== 0) { await wait(o.cut || .4); $('fade').style.opacity = 0; } F.busy = b0;
-  }
 
   // ---------- Kapılar. Yakalandıkça bir sonraki deneme biraz kolaylaşır
   const ease = {}, soft = k => 1 - .2 * Math.min(2, ease[k] || 0), lost = (k, why) => { ease[k] = (ease[k] || 0) + 1; return caught(why); };
@@ -64,5 +51,5 @@ export function buildFight(X) {
     await until(() => { const dt = T() - last; last = T(); const q = b._n - n; n = b._n; if (q) { bump = 1; snd.pound(1, 0, .8); snd.rattle(0, .6); shake(.035); } bump = Math.max(0, bump - dt * 6); lift = .05 * (1 - bump); v = clamp(v + q / need - dt * .12, 0, 1); set(v, bump); cam.pos.lerpVectors(P, L, .3 * bump); cam.pos.y = P.y; b.firstElementChild.style.transform = `scaleX(${v})`; W.refresh(); return v >= 1; });
     b.hidden = true; b.className = ''; F.pl = pc; F.pryk = null; ease['pry' + k] = 0; lift = 0; el.off(6); snd.crash(.9, 0); snd.slam(1); shake(.06); if (d) W.setInner(k, true, false, 14);
   }
-  return { jump, shove, rams, pry, ease, hands };
+  return { shove, rams, pry, ease, hands };
 }

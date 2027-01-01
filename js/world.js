@@ -395,7 +395,7 @@ float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     setCurtain(v, now) { W.curtainShut = v; if (now) W.cur = v ? .97 : .24; },
     setLatch(v) { latch.rotation.z = v ? Math.PI / 2 : 0; W.refresh(); },
     setBolt(v) { bolt.position.x = typeof v === 'number' ? v : v ? .95 : .82; },
-    blocks() { const o = [], c = items.chair; if (c.visible && c.position.x === homes.chair[0] && c.position.z === homes.chair[2]) o.push(chairSolid); for (const k in idoor) { const d = idoor[k]; if (d.a < .75) o.push(d.shut); else if (d.a > 1.25) o.push(d.open); } return o; },
+    blocks(kapisiz) { const o = [], c = items.chair; if (c.visible && c.position.x === homes.chair[0] && c.position.z === homes.chair[2]) o.push(chairSolid); if (!kapisiz) for (const k in idoor) { const d = idoor[k]; if (d.a < .75) o.push(d.shut); else if (d.a > 1.25) o.push(d.open); } return o; },
     setInner(k, open, now, sp = 3) { const d = idoor[k]; d.t = open ? 1.52 : 0; d.sp = sp; if (now) { d.a = d.t; d.g.rotation.y = d.dir * d.a; W.refresh(); } },
     resetItems() { for (const k in items) { const [x, y, z, a] = homes[k], o = items[k]; o.visible = true; o.position.set(x, y, z); o.rotation.set(0, a, 0); } },
     setDoll(i) { W.dollAt = i; const [x, y, z, a] = DOLL[i]; doll.position.set(x, y, z); doll.rotation.set(0, a, 0); W.refresh(); },

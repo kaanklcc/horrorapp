@@ -117,7 +117,7 @@ export function buildMan(scene) {
   const key = new THREE.PointLight(0xffb878, 0, 2, 1.5); const kA = new THREE.Object3D(), tA = new THREE.Object3D(), gA = new THREE.Object3D(); kA.position.set(.12, 2, .55); g.add(kA, tA, gA); // ışıklar sahnede hep durur, bedeni izler: sayıları değişirse bütün gölgelendiriciler yeniden derlenir
   const torch = new THREE.SpotLight(0xe9f0ff, 0, 11, .4, .55, 1.3); torch.castShadow = true; torch.shadow.mapSize.set(512, 512); torch.shadow.camera.near = .25; torch.shadow.bias = -.003; torch.shadow.autoUpdate = false;
   gA.position.set(.05, .7, 3); const rig = new THREE.Group(); rig.add(key, torch, torch.target); scene.add(rig);
-  const follow = () => { g.updateMatrixWorld(); kA.getWorldPosition(key.position); tA.getWorldPosition(torch.position); gA.getWorldPosition(torch.target.position); };
+  const follow = () => { g.updateMatrixWorld(); M.isik ? key.position.copy(M.isik) : kA.getWorldPosition(key.position); tA.getWorldPosition(torch.position); gA.getWorldPosition(torch.target.position); };
   // Fener sol avucunda durur; başparmak tarafından öne çıkar
   const sol = arms[1].userData.h, tb = new THREE.Group(); tb.position.set(.03, -.092, .034); tb.rotation.z = -2.07; sol.add(tb); { const c = mesh(new THREE.CylinderGeometry(.0165, .0165, .16, 14), dark, tb), u = mesh(new THREE.CylinderGeometry(.027, .0175, .05, 18), dark, tb, 0, .095, 0), y = mesh(new THREE.CylinderGeometry(.0285, .0285, .012, 18), std(0x6f7276, .35, { metalness: .8 }), tb, 0, .122, 0); c.castShadow = u.castShadow = y.castShadow = false; }
   const lens = mesh(new THREE.CircleGeometry(.0245, 20), new THREE.MeshBasicMaterial({ color: 0xffffff }), tb, 0, .1285, 0); lens.rotation.x = -Math.PI / 2; lens.castShadow = false; tb.add(tA); tA.position.set(0, .14, 0);
@@ -135,7 +135,7 @@ export function buildMan(scene) {
   }
   const showP = new THREE.Vector3();
   const M = {
-    g, rig, head, torch, key, up: 0, smile: .15, smileT: .15, talk: 0, look: null, headDown: 0, tilt: 0, tiltT: 0, light: 0, torchOn: false, walk: 0, lean: 0, dy: 0, low: false, reach: null, grab: 0, scream: 0, wide: 0, run: 0, under: 0, raise: 0, arms, stare: 1, buildHand, coat,
+    g, rig, head, torch, key, up: 0, smile: .15, smileT: .15, talk: 0, look: null, headDown: 0, tilt: 0, tiltT: 0, light: 0, torchOn: false, walk: 0, lean: 0, dy: 0, low: false, reach: null, grab: 0, scream: 0, wide: 0, run: 0, under: 0, raise: 0, arms, stare: 1, buildHand, coat, eyes, agiz: [mouth], isik: null, sonra: null,
     show(x, z, ry = 0) { g.visible = true; g.rotation.z = 0; M.reach = null; M.grab = 0; g.position.set(x, 0, z); g.rotation.y = ry; },
     hide() { g.visible = false; M.raise = 0; M.run = 0; M.scream = 0; M.wide = 0; M.under = 0; torch.intensity = 0; key.intensity = 0; M.torchOn = false; M.light = 0; },
     update(dt, t) {
@@ -153,7 +153,7 @@ export function buildMan(scene) {
       if (M.run && M.walk) for (const [i, a] of arms.entries()) { a.rotation.x = -1.25 + Math.sin(t * wf + i * Math.PI) * .3; a.userData.e.rotation.x = -.35; } g.rotation.x = M.lean + (M.run && M.walk ? .16 : 0); follow(); head.position.y = 1.835 + br;
       let yaw = 0, pit = M.headDown;
       if (M.look) { v.copy(M.look); g.worldToLocal(v); v.sub(head.position); const yy = Math.atan2(v.x, v.z), pp = -Math.atan2(v.y, Math.hypot(v.x, v.z)); yaw = THREE.MathUtils.clamp(yy, -.9, .9) * (1 - M.headDown); pit = pp * .7 * (1 - M.headDown) + M.headDown * .75; const ey = THREE.MathUtils.clamp(yy - head.rotation.y, -.5, .5), ep = THREE.MathUtils.clamp(pp - head.rotation.x, -.35, .35); eyes.forEach(e => { e.ball.rotation.set(ep, ey, 0); }); }
-      const k = Math.min(1, dt * 5); head.rotation.y += (yaw - head.rotation.y) * k; head.rotation.x += (pit - head.rotation.x) * k; head.rotation.z = M.tilt;
+      const k = Math.min(1, dt * 5); head.rotation.y += (yaw - head.rotation.y) * k; head.rotation.x += (pit - head.rotation.x) * k; head.rotation.z = M.tilt; M.sonra?.();
     },
   };
   setMouth(.15, 0); M.hide(); return M;

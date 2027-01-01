@@ -27,5 +27,11 @@ Köy evi, bir çocuk, anne ve baba. Kural: "Gece adını duyarsan cevap verme. B
 
 **Yedi tuhaflık.** Yatak odasında üç, ahırda iki, sabah iki tane. Yedisi de bulunursa sabah kahvaltısı başka biter: ekmeğin içinden altın düşer, davul yeniden duyulur. Liste `js/tuhaf.js` içinde.
 
+## Jumpscare ve kapı kuralları
+- **Jumpscare:** Bölüm başına en çok dört tane, her biri yerine özgü. Bölüm 1: yataktan baş aşağı sarkan yüz, kapı aralığına giren parmaklar ve yüz, cama yapışan yüz, boynu arkaya dönen gelin. Bölüm 2: üstüne eğilen yüz, sandığın aralığındaki gözler, çarşafa içeriden basılan yüz. Kötü sonda kalabalık çemberi daraltır, kızın yüzü değişir. Sahneler `js/anlar.js` içinde.
+- **Sessiz an:** Yatağın altından ayağın çekilmesi.
+- **Yakalanınca:** İki uzun el gözlerini kapatır.
+- **Oda kapıları:** Girerken elle itilir, çıkarken çubuk geri çekilerek açılır. Bırakınca kapı olduğu yerde kalır.
+
 ## Ayarlar
 1. bölümün kovalama hızı ve gecikme payı: `js/bolum1.js` içinde `tick1` ve `kac`. Kapı boğuşması: `js/core.js` içinde `shove` ve `rams`. Sesler: `js/sound.js`. Gerçek seslendirme sonradan `talk` yerine bağlanır.

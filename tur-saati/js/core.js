@@ -7,6 +7,8 @@ import { buildMan } from './man.js';
 import { buildSound } from './sound.js';
 import { buildArms } from './el.js';
 import { buildLight } from './isik.js';
+import { korku } from './korku.js';
+import { kapilar } from './kanat.js';
 
 export { THREE, room };
 export const $ = id => document.getElementById(id), stage = $('stage'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -65,7 +67,7 @@ export const held = new THREE.Group(); camera.add(held); held.visible = false; e
 export const yasli = on => { el.age(on); for (const [m, q, s] of hand.ms) if (s) { q.copy(s.color).multiplyScalar(.86); m.map = s.map; } hand.lum = 0; };
 
 // ---------- Kamera
-export const cam = { pos: V(0, 1.55, 3), yaw: 0, pitch: 0, by: 0, bp: 0, lim: null, move: null, turn: null, shake: 0, fov: 76, back: false, bk: 0, deep: 0 };
+export const cam = { pos: V(0, 1.55, 3), yaw: 0, pitch: 0, by: 0, bp: 0, lim: null, move: null, turn: null, shake: 0, fov: 76, back: false, bk: 0 };
 export const aim = (from, to) => { const d = to.clone().sub(from); return [Math.atan2(-d.x, -d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))]; };
 export const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b)); // a'yı b'ye en yakın tura getir
 export function turnTo(look, s = .7) { const [y, p] = aim(cam.move ? cam.move.b : cam.pos, look); cam.turn = { y0: cam.yaw, p0: cam.pitch, y1: near(y, cam.yaw), p1: p, k: 0, s }; }
@@ -80,12 +82,13 @@ function push(b, p = cam.pos, R0 = .2) { const x = clamp(p.x, b[0], b[1]), z = c
 function round(m) { if (!m.visible || F.push) return; const p = cam.pos, c = m.position, R = .4 + R0; let dx = p.x - c.x, dz = p.z - c.z; if (Math.hypot(dx, dz) >= R) return; const side = Math.abs(vel.x) > Math.abs(vel.z); if (!side && Math.abs(dx) < .16) dx = c.x > 0 ? -.16 : .16; if (side && Math.abs(dz) < .16) dz = dz < 0 ? -.16 : .16; const d = Math.hypot(dx, dz) || 1; p.x = c.x + dx / d * R; p.z = c.z + dz / d * R; }
 // Korkulan yere yaklaştıkça adımlar ağırlaşır
 const creep = () => { if (!F.creep || F.run) return 1; const q = room(F.creep) === room(cam.pos); return q ? .5 + .5 * clamp((Math.hypot(F.creep.x - cam.pos.x, F.creep.z - cam.pos.z) - 1.2) / 2.6, 0, 1) : 1; };
+const KP = kapilar({ W, cam, F, snd, el, vel, aim, near, kilit: k => F.jam || F.locked === k, tekEl: () => hand.has, surukle: () => !!drag, kol: [.062, 1.023, .77], ACIK: 1.5 });
 function walkStep(dt) {
   let x = stick.x + (keys.d || keys.D ? 1 : 0) - (keys.a || keys.A ? 1 : 0), y = stick.y + (keys.w || keys.W ? 1 : 0) - (keys.s || keys.S ? 1 : 0); if (!can()) x = y = 0; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
   const kb = F.sneak && !stick.id && !stick.x && !stick.y && !keys.Shift ? .55 : 1, sp = (F.run ? 2.8 : 1.95) * creep() * kb * (F.push ? .62 : F.old ? .6 : 1), s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), k = Math.min(1, dt * 9); vel.x += ((c * x - s * y) * sp - vel.x) * k; vel.z += ((-s * x - c * y) * sp - vel.z) * k;
-  if (!can()) return 0; const ox = cam.pos.x, oz = cam.pos.z; cam.pos.x += vel.x * dt; cam.pos.z += vel.z * dt;
-  for (const k in W.idoor) { const d = W.idoor[k], [a, b, z0, z1] = d.shut; if (d.t < .5 && d.a < .12 && !F.jam && F.locked !== k && cam.pos.z > z0 && cam.pos.z < z1 && Math.abs(cam.pos.x - (a + b) / 2) < R0 + .12 && Math.sign((a + b) / 2 - cam.pos.x) * vel.x > .5) swing(k); } // kapıya yürüyünce açılır
-  const extra = W.blocks(); for (let i = 0; i < 2; i++) { for (const b of W.solids) push(b); for (const b of extra) push(b); round(W.chairW); }
+  if (!can()) { KP.birak(dt); return 0; } const ox = cam.pos.x, oz = cam.pos.z; if (!F.cek) { cam.pos.x += vel.x * dt; cam.pos.z += vel.z * dt; } if (!F.push) KP.yuru(dt, ox, oz, x, y);
+  if (F.push) for (const k in W.idoor) { const d = W.idoor[k], [a, b, z0, z1] = d.shut; if (d.t < .5 && d.a < .12 && !F.jam && F.locked !== k && cam.pos.z > z0 && cam.pos.z < z1 && Math.abs(cam.pos.x - (a + b) / 2) < R0 + .12 && Math.sign((a + b) / 2 - cam.pos.x) * vel.x > .5) swing(k); } // kapıya yürüyünce açılır
+  const extra = W.blocks(!F.push); for (let i = 0; i < 2; i++) { for (const b of W.solids) push(b); for (const b of extra) push(b); round(W.chairW); }
   if (F.push) chairStep(dt, extra);
   const d = Math.hypot(cam.pos.x - ox, cam.pos.z - oz); stride += d; const L = F.run ? .95 : .66; if (stride > L) { stride -= L; foot ^= 1; const q = room(cam.pos); F.old ? snd.slipper(.4, foot ? .12 : -.12) : snd.step(F.run ? .95 : F.sneak ? .2 + .3 * Math.hypot(vel.x, vel.z) : .62, foot ? .12 : -.12, false, q === 'w' || q === 'l'); emit('step'); }
   cam.pos.y += (1.55 - cam.pos.y) * Math.min(1, dt * 6); return calm ? 0 : Math.sin(stride / L * Math.PI) * .026 * Math.min(1, d / dt / 1.2 || 0);
@@ -241,22 +244,14 @@ export const clock = s => { const [h, m] = s.split('.'); W.setTime(+h, +m); $('c
 // ---------- Kayıt ve yeniden başlatma: bölüm dosyası G üzerinden bağlanır
 export let S = {}; export let over = false; export const G = { begin: null, retry: () => {}, key: 'tur-saati-1' };
 export const setS = s => { S = s; }, store = s => { G.saved = structuredClone(s); try { localStorage.setItem(G.key, JSON.stringify(s)); } catch {} }, checkpoint = cp => { S.cp = cp; store(S); };
-export const reset = () => { waiters = []; over = false; el.clear(); for (const k in W.idoor) W.idoor[k].lt = W.idoor[k].bz = 0; W.foot = null; endStick(); vel.set(0, 0, 0); };
+export const reset = () => { KO.iptal(); waiters = []; over = false; el.clear(); for (const k in W.idoor) W.idoor[k].lt = W.idoor[k].bz = 0; W.foot = null; endStick(); vel.set(0, 0, 0); };
 export async function caught(why) {
-  if (over) return; over = true; if (F.pryk) ease[F.pryk] = (ease[F.pryk] || 0) + 1; snd.strings = 0; waiters = []; clearUI(); el.clear(); F.go = false; F.busy = true; snd.tension = 1; hid.spot = null; hid.lid = 0; $('lids').style.opacity = 0;
-  const y = cam.yaw, f = V(-Math.sin(y), 0, -Math.cos(y)); cam.move = cam.turn = null; cam.lim = [0, 0]; cam.by = y; cam.bp = 0; cam.pitch = 0; if (cam.pos.y < 1.2) cam.pos.y = 1.5; cam.fov = 62; man.torchOn = false; man.low = false; man.lean = 0; man.walk = 0; man.show(cam.pos.x + f.x * 1.1, cam.pos.z + f.z * 1.1, y); man.look = cam.pos; man.headDown = 0; man.dy = cam.pos.y - 1.83; man.light = 1.9; man.smile = man.smileT = 1; man.tilt = .12; hand.has = false;
-  cam.deep = 0; cam.bk = 0; man.run = 0; man.scream = 1; man.under = 1; man.light = .8; man.head.rotation.set(0, 0, 0); const t0 = t; snd.jump(1); cam.shake = calm ? 0 : .09; await until(() => { const k = Math.min(1, (t - t0) / .28), d = 1.1 - .69 * k; man.g.position.x = cam.pos.x + f.x * d; man.g.position.z = cam.pos.z + f.z * d; cam.shake = calm ? 0 : .02; return t > t0 + 1.15; });
+  if (over || F.gone || F.an) return; F.gone = over = true; if (F.pryk) ease[F.pryk] = (ease[F.pryk] || 0) + 1; snd.strings = 0; waiters = []; clearUI(); el.clear(); F.busy = true; snd.tension = 1; hid.spot = null; hid.lid = 0; $('lids').style.opacity = 0;
+  cam.move = cam.turn = cam.lim = null; cam.bk = 0; if (cam.pos.y < 1.2) cam.pos.y = 1.5; F.go = true; over = false; await G.olum(); over = true; F.go = false;
   $('fade').style.opacity = 1; await wait(1.1); man.hide(); snd.tension = .1; card(`<h1>Yakalandın</h1><p>${why} Sabah deftere yine on iki yazılacak.</p><button id="again">Bu andan yeniden dene</button><button class="alt" id="new">Geceyi baştan başlat</button>`, true); $('again').onclick = () => G.begin(G.saved); $('new').onclick = () => G.begin(G.fresh(), true);
 }
-// ---------- Jumpscare: yalnızca yüzü, bir anda bütün ekranda. world: olduğu yerde (dolabın aralığından), yoksa simsiyah boşlukta
-export async function jump(sec = .8, o = {}) {
-  if (over) return; const g = man.g, K = ['look', 'light', 'torchOn', 'smile', 'smileT', 'dy', 'lean', 'low', 'walk', 'stare', 'tilt', 'headDown', 'run'], sv = K.map(k => man[k]), vis = g.visible, px = g.position.x, pz = g.position.z, ry = g.rotation.y, had = hand.has, b0 = F.busy, f0 = cam.fov, q0 = cam.pitch, lim = cam.lim, on = pl.on;
-  F.busy = true; endStick(); vel.set(0, 0, 0); sub.textContent = ''; cam.lim = null; if (!o.world) { cam.deep = 40; cam.pitch = 0; hand.has = false; pl.on = false; } man.show(0, 0, 0); const bg = W.scene.background.getHex(), kc = man.key.color.getHex(), eye = V(); if (!o.world) W.scene.background.setHex(0); man.key.color.setHex(0xe8e4d2); man.under = 1; man.head.rotation.set(0, 0, 0); Object.assign(man, { look: eye, light: .55, torchOn: false, smile: 1, smileT: 1, lean: 0, low: false, walk: 0, run: 0, stare: 1, headDown: 0, scream: 1, wide: .5 });
-  const t0 = t; snd.jump(o.v || 1); $('fade').style.opacity = 0; await until(() => {
-    const s = t - t0, k = Math.min(1, s / .11), d = (o.world || .4) + .3 * (1 - k), fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), j = calm ? 0 : 1; g.position.x = cam.pos.x + fx * d; g.position.z = cam.pos.z + fz * d; g.rotation.y = cam.yaw + j * Math.sin(t * 57) * .07; man.tilt = .1 + j * Math.sin(t * 43) * .09; eye.copy(cam.pos).setY(cam.pos.y - cam.deep); man.dy = cam.pos.y - 1.775 - cam.deep + j * Math.sin(t * 71) * .006; cam.shake = calm ? 0 : .035; cam.fov = f0 + (60 - f0) * k; return s > sec;
-  });
-  if (o.cut !== 0) $('fade').style.opacity = 1; K.forEach((k, i) => { man[k] = sv[i]; }); man.scream = 0; man.under = 0; man.key.color.setHex(kc); W.scene.background.setHex(bg); g.position.set(px, 0, pz); g.rotation.y = ry; if (!vis) man.hide(); cam.deep = 0; cam.fov = f0; cam.pitch = q0; cam.lim = lim; hand.has = had; pl.on = on; snd.hush = Math.max(snd.hush, 1); if (o.cut !== 0) { await wait(o.cut || .4); $('fade').style.opacity = 0; } F.busy = b0;
-}
+// Korku anlarının ortak düzeni; anların kendisi anlar.js'te
+export const KO = korku({ W, cam, F, snd, $, calm, until, wait, endStick, vel, el, pl, hand, aim, t: () => t, over: () => over, man: () => man, ten: 0x8f7867, tirnak: 0x4a3d30, kol: 0x6d7869, parmak: 1.1 });
 
 // ---------- Kapı boğuşmaları. Yakalandıkça bir sonraki deneme biraz kolaylaşır
 export const ease = {}; const soft = k => 1 - .2 * Math.min(2, ease[k] || 0), lost = (k, why) => { ease[k] = (ease[k] || 0) + 1; return caught(why); };
@@ -296,7 +291,7 @@ export async function pry(k, need = 12) {
   await until(() => { const dt = t - last; last = t; const q = b._n - n; n = b._n; if (q) { bump = 1; snd.pound(1, 0, .8); snd.rattle(0, .6); cam.shake = calm ? 0 : .035; } bump = Math.max(0, bump - dt * 6); lift = .05 * (1 - bump); v = clamp(v + q / need - dt * .12, 0, 1); d.g.rotation.y = d.dir * (.1 * v + .05 * bump); cam.pos.lerpVectors(P, V(x, 1.55, P.z), .3 * bump); b.firstElementChild.style.transform = `scaleX(${v})`; W.refresh(); return v >= 1; });
   b.hidden = true; b.className = ''; F.close = pc; F.pryk = null; ease['pry' + k] = 0; lift = 0; el.off(6); snd.crash(.9, 0); snd.slam(1); cam.shake = calm ? 0 : .06; W.setInner(k, true, false, 14);
 }
-export function clearUI() { $('hide').className = ''; ch.replaceChildren(); sub.textContent = ''; $('toast').style.opacity = 0; cam.deep = 0; cam.back = false; for (const i of ['timer', 'hold', 'hide', 'phone', 'mute', 'skip', 'back']) $(i).hidden = true; $('red').style.opacity = 0; $('dread').style.opacity = 0; snd.focus = 0; $('cap').style.opacity = 0; goal(''); count(''); hid.on = false; }
+export function clearUI() { $('hide').className = ''; ch.replaceChildren(); sub.textContent = ''; $('toast').style.opacity = 0; cam.back = false; for (const i of ['timer', 'hold', 'hide', 'phone', 'mute', 'skip', 'back']) $(i).hidden = true; $('red').style.opacity = 0; $('dread').style.opacity = 0; snd.focus = 0; $('cap').style.opacity = 0; goal(''); count(''); hid.on = false; }
 
 // ---------- Döngü
 function tick(dt) {
@@ -307,14 +302,14 @@ function tick(dt) {
   let bob = 0;
   if (m) { m.k = Math.min(1, m.k + dt / m.s); cam.pos.lerpVectors(m.a, m.b, ease(m.k)); if (m.k >= 1) cam.move = null; } else { bob = walkStep(dt); if (!F.dread && can()) { const c = creep(), f = 76 - 14 * (1 - c) * 2; cam.fov += (f - cam.fov) * Math.min(1, dt * 1.6); $('dread').style.opacity = (1 - c) * 1.3; } }
   if (cam.lim && !cam.turn) { cam.yaw = clamp(cam.yaw, cam.by - cam.lim[0], cam.by + cam.lim[0]); cam.pitch = clamp(cam.pitch, cam.bp - cam.lim[1], cam.bp + cam.lim[1]); }
-  cam.shake *= Math.exp(-dt * 5); const j = cam.shake; camera.position.copy(cam.pos); camera.position.y += bob + (calm ? 0 : Math.sin(t * 1.3) * .004) - cam.deep; { const run = !!F.chase && F.go && !over; $('back').hidden = !run || !can(); cam.bk += ((run && cam.back && can() ? 1 : 0) - cam.bk) * Math.min(1, dt * 14); if (cam.bk < .002) cam.bk = 0; } camera.rotation.set(cam.pitch + (Math.random() - .5) * j, cam.yaw + cam.bk * Math.PI + (Math.random() - .5) * j, 0);
+  cam.shake *= Math.exp(-dt * 5); const j = cam.shake; camera.position.copy(cam.pos); camera.position.y += bob + (calm ? 0 : Math.sin(t * 1.3) * .004); { const run = !!F.chase && F.go && !over; $('back').hidden = !run || !can(); cam.bk += ((run && cam.back && can() ? 1 : 0) - cam.bk) * Math.min(1, dt * 14); if (cam.bk < .002) cam.bk = 0; } camera.rotation.set(cam.pitch + (Math.random() - .5) * j, cam.yaw + cam.bk * Math.PI + (Math.random() - .5) * j, 0);
   if (camera.fov !== cam.fov) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); light.update(dt, t, cam);
   W.adapt += ((!W.power && !pl.on ? 1 : hid.spot ? .8 : 0) - W.adapt) * Math.min(1, dt * .6);
   pl.intensity += ((pl.on && F.go ? 13 * (F.close || light.k * (hand.kT ? .72 : 1)) : 0) - pl.intensity) * Math.min(1, dt * (pl.on ? 7 : 26)); pl.shadow.autoUpdate = pl.intensity > .5; W.moonTo(cam.pos); stealth(dt); G.tick?.(dt);
   held.visible = !!F.go && !over && !hid.spot && hand.has && $('phone').hidden; hand.k += (hand.kT - hand.k) * Math.min(1, dt * 7);
   // Biri konuşurken ya da sağ el başka işteyken saat aşağı iner, yazının önünü kapatmaz
   { const c = hand.clock, k = hand.k, busy = el.R.want || el.R.k > .05; hand.low += ((hand.kT ? 0 : busy ? 3 : sub.textContent || !$('hold').hidden || ch.childElementCount ? 1 : 0) - hand.low) * Math.min(1, dt * 6); c.position.set(.082 - .078 * k, -.118 + .1 * k - .125 * hand.low + (cam.move && !hand.kT ? -.02 : bob * .5), -.3 + .05 * k); c.rotation.set(-.35 + .3 * k, -.18 * (1 - k), .06 * (1 - k)); const lm = pl.on ? 1 : .3 + .45 * W.power * W.flick; if (Math.abs(lm - hand.lum) > .012) { hand.lum += (lm - hand.lum) * Math.min(1, dt * 8); for (const [m, q] of hand.ms) m.color.copy(q).multiplyScalar(hand.lum); } }
-  el.update(dt, over || cam.deep > 0 || !$('phone').hidden, calm);
+  el.update(dt, over || (F.an && !F.el) || !$('phone').hidden, calm);
   man.update(dt, t); riza.update(dt, t); nevin.update(dt, t); W.update(dt, t); snd.update(dt, t, { open: false, tv: W.radioOn ? loc(RAD) : [0, 0], fuzz: F.fuzz, loud: F.loud, tap: F.water ? loc(TUB) : [0, 0] }); ambience();
 }
 const RAD = V(6.1, 1, 5.2), TUB = V(-5.7, .6, 19.6);

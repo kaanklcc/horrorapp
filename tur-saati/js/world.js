@@ -260,7 +260,7 @@ void main(){ vec3 v = normalize(w - cameraPosition); v.z = min(v.z, -.02); float
     scene, K, doll, vent, M, L, beds, keys, idoor, solids, bod, padlock, cal, tour, tourClock, chairW, shawl, leg, frost, wipe, wipeAt, portraits, cover, boots, prints, drag, slips, calls, phone, hset, radio, water, mk: { tourClock }, kit: { box, cyl, rod, sign, tex, lam, std, F1, HAND, speckle },
     power: 1, flick: 1, lamp: { h0: 1, h1: 1, h2: 1, desk: 1, aq: 1 }, call: -1, leak: 1, radioOn: false, clock: 0, clockOn: true, fill: 0, adapt: 0, flash: 0, moon: 1,
     refresh() { for (const k in L) L[k].shadow.needsUpdate = true; },
-    blocks() { const o = []; for (const k in idoor) { const d = idoor[k]; if (d.a < .75) o.push(d.shut); else if (d.a > 1.2) o.push(d.open); } return o; },
+    blocks(kapisiz) { const o = []; if (!kapisiz) for (const k in idoor) { const d = idoor[k]; if (d.a < .75) o.push(d.shut); else if (d.a > 1.2) o.push(d.open); } return o; },
     setInner(k, open, now, sp = 3) { const d = idoor[k]; if (open && !now && d.a < .05) d.lv = .6; d.t = open ? 1.5 : 0; d.sp = sp; if (now) { d.a = d.t; d.g.rotation.y = d.dir * d.a; W.refresh(); } },
     setTime(h, m) { W.clock = h * 3600 + m * 60; },
     setChair(x, z, a) { chairW.position.set(x, 0, z); chairW.rotation.y = a; W.refresh(); },

@@ -41,7 +41,10 @@ Gece bekçisi, huzurevi, tek gece, iki bölüm. "Tur Saati" ile "On Üçüncü Y
 12. **Kırk yıl sonra:** Rıza'nın yatağında artık sen varsın, yeni bekçinin önünden sen yürürsün. Yedinci anahtarın zili çalar.
 
 ## Kovalamaca, kapı ve jumpscare kuralları (iki bölüm)
-- **Jumpscare:** Önce sessizlik, sonra yüzü bir anda bütün ekranda ve çığlık. İyi oynayan da görür. Bölüm 1: açılışın sonu, camdaki adam, sönen ışıklar, boş koridor, tekerlekli sandalye, yorganın altı, dönüş yolu. Bölüm 2: ilk gece, kâğıtlar, dolap, anahtar deliği, bodrum kapısı, iki sonun son anı.
+- **Jumpscare:** Bölüm başına en çok dört tane, her biri yerine özgü. İyi oynayan da görür. Bölüm 1: gözünü açınca burnunun dibinde, fener yanıp söndükçe yaklaşması, tekerlekli sandalyeyi bebekle üstüne sürmesi, yorganın altından dimdik kalkması. Bölüm 2: kapının karanlığından uzanan eller, dolabın aralığına bastırdığı yüz, anahtar deliğini dolduran göz. Sahneler `js/anlar.js` içinde.
+- **Yerine sessiz gerilim:** Camda el izi kalır, koridorda ense nefesi duyulur, kâğıtların başında kulağına fısıldar. Kötü sonda yorganı başına çeker, son sahnede yalnız nefesi duyulur.
+- **Yakalanınca:** Feneri gözüne tutar, her yer bembeyaz olur.
+- **Oda kapıları:** Girerken avuçla itilir, çıkarken kolundan çekilir. Kanat oyuncunun içinden geçmez (`js/kanat.js`).
 - **Koşma:** Adam mesafe açılınca hızlanır, durursan yetişir. "Arkana bak" düğmesi basılı tutulunca koşarken arkayı gösterir.
 - **Kapıyı kapatma:** Hızlı bastıkça kapanır, durunca adam iter. Saniyede 5-6 basış gerekir.
 - **Kapıyı tutma:** Koşup vururken tutulur, geri çekilince bırakılıp güç toplanır. Kaçırılırsa kapı aralanır, yeniden kapatmak gerekir.
@@ -57,5 +60,5 @@ Gece bekçisi, huzurevi, tek gece, iki bölüm. "Tur Saati" ile "On Üçüncü Y
 - **Yatakta saklanma:** Fatma Hanım uyanıktır: "Gözünü açık görmesin." Adam önce kapının önünde durur, sonra girip yatağın üstüne eğilir.
 - **Rıza Efendi ile ilk karşılaşma:** Kapı kolu dışarıdan zorlanır, nefes tutulmazsa yakalanılır.
 - **Kötü son:** Kapı kendiliğinden açılır, adam yatağın yanındadır, baş çevrilince yüzü görünür.
-- **İyi son:** Işık bir an yanınca adam kapı aralığında görünür, sonra son korkutma gelir.
+- **İyi son:** Işık bir an yanınca adam kapı aralığında görünür, sonra karanlıkta "On üç" der ve nefesi duyulur.
 - **Menü:** Duraklat, bakış hızı, ışık, titreşim. Uygulama arka plana geçince oyun kendiliğinden durur.

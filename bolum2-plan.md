@@ -29,7 +29,10 @@ Adını söylemek, yalnız olduğunu belli etmek, "babam içeride" yalanı ve ka
 Seslendirme: bütün replikler tek yerden (`say`) geçiyor, ses dosyaları oraya bağlanır.
 
 ## Kovalama, kapı ve jumpscare (iki bölüm)
-- **Jumpscare:** Önce sessizlik, sonra yüzü bir anda bütün ekranda ve çığlık. Hikâyenin içinde, iyi oynayan da görür. Bölüm 1: açılış, televizyondan sonra, salon camı, yatağın altı, kapı deliği, elektrik kesilince, notun ardından. Bölüm 2: merdiven ışığı, tavandaki delik, sofra, banyo kapısı, son kapının deliği, son kare.
+- **Jumpscare:** Bölüm başına en çok dört tane, her biri yerine özgü. Hikâyenin içinde, iyi oynayan da görür. Bölüm 1: dolap kapağının sökülmesi, cama kafa atıp yüzünü bastırması, delikte dişler. Bölüm 2: merdiven düğmesinde eline kapanan ıslak el, delikten giren çatal, sofrada omzundan uzanan yüz. Sahneler `js/anlar.js` içinde.
+- **Sessiz anlar:** Bölüm 1 yerdeki delikte açılan gözle, Bölüm 2 tavandaki delikten çıkan parmakla biter.
+- **Yakalanınca:** Avucu ekranı kapatır.
+- **Oda kapıları:** Girerken avuçla itilir, çıkarken kolundan çekilir. Kanat oyuncunun içinden geçmez (`js/kanat.js`).
 - **Dış kapı (Bölüm 1):** Adam gitmez. Kapıyı açmadıysan kilidi zorlayıp aralar, açtıysan elini çekmez. Hızlı basıp kapatılır, iki vuruş tutulur.
 - **Mutfak camı (Bölüm 1):** Elektrik kesilince içeri dalar. Yatak odasına koşulur, sıkışan kapı omuzlanır, yüzüne kapatılır, üç vuruş tutulur. Sonra mutfağa döner, saklanma başlar.
 - **Banyo (Bölüm 2):** Kapı üstüne hızlı basarak kapatılır, Ayşe kilidi takarken üç vuruş tutulur.

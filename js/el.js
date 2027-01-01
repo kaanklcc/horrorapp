@@ -23,13 +23,13 @@ export function buildArms(scene, camera, { skin = 0xb98468, sleeve = '#8c6326', 
   const add = (geo, m, p, x = 0, y = 0, z = 0) => { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.receiveShadow = true; p.add(k); return k; };
 
   // Sağ el: s=1, sol el: s=-1. Parmaklar -y'ye, avuç +z'ye bakar
-  function hand(s) {
+  function hand(s, skM_ = skM, nlM_ = nlM) {
     const h = new THREE.Group(), pg = new RoundedBoxGeometry(.08, .1, .029, 5, .0142), p = pg.attributes.position;
-    for (let i = 0; i < p.count; i++) { const k = (p.getY(i) + .05) / .1, x = p.getX(i); p.setX(i, x * (1 - .3 * k * k)); p.setZ(i, p.getZ(i) * (.84 + .3 * k) + (p.getZ(i) > 0 ? .004 * Math.sin(k * 3) * (1 + s * x * -14) : 0)); } pg.computeVertexNormals(); add(pg, skM, h, 0, -.05, 0);
-    const w = add(new THREE.CapsuleGeometry(.0235, .05, 6, 14), skM, h, 0, .022, 0); w.scale.z = .78;
-    const seg = (par, r, l, tip) => { const m = add(new THREE.CapsuleGeometry(r, l - r * .9, 5, 12), skM, par, 0, -l / 2, 0); if (tip) { m.scale.x = .96; const n = add(new THREE.SphereGeometry(r * .8, 10, 8), nlM, par, 0, -l * .82, -r * .62); n.scale.set(.86, 1.25, .5); } return m; };
-    const f = [[-.0295, -.093, [.04, .025, .022], .0088], [-.0098, -.098, [.044, .028, .023], .0091], [.0098, -.096, [.041, .026, .022], .0087], [.0282, -.088, [.031, .02, .019], .0076]].map(([x, y, L, r]) => { const a = new THREE.Group(), b = new THREE.Group(), c = new THREE.Group(); a.position.set(s * x, y, 0); h.add(a); add(new THREE.SphereGeometry(r * 1.12, 12, 10), skM, a); seg(a, r, L[0]); b.position.y = -L[0]; a.add(b); seg(b, r * .95, L[1]); c.position.y = -L[1]; b.add(c); seg(c, r * .88, L[2], 1); return { j: [a, b, c], x }; });
-    const t = new THREE.Group(), u = new THREE.Group(); t.position.set(-s * .03, -.03, .005); h.add(t); const th = add(new THREE.CapsuleGeometry(.0145, .03, 6, 12), skM, t, 0, -.016, 0); th.scale.z = .9; seg(t, .0113, .05); u.position.y = -.05; t.add(u); seg(u, .0102, .031, 1);
+    for (let i = 0; i < p.count; i++) { const k = (p.getY(i) + .05) / .1, x = p.getX(i); p.setX(i, x * (1 - .3 * k * k)); p.setZ(i, p.getZ(i) * (.84 + .3 * k) + (p.getZ(i) > 0 ? .004 * Math.sin(k * 3) * (1 + s * x * -14) : 0)); } pg.computeVertexNormals(); add(pg, skM_, h, 0, -.05, 0);
+    const w = add(new THREE.CapsuleGeometry(.0235, .05, 6, 14), skM_, h, 0, .022, 0); w.scale.z = .78;
+    const seg = (par, r, l, tip) => { const m = add(new THREE.CapsuleGeometry(r, l - r * .9, 5, 12), skM_, par, 0, -l / 2, 0); if (tip) { m.scale.x = .96; const n = add(new THREE.SphereGeometry(r * .8, 10, 8), nlM_, par, 0, -l * .82, -r * .62); n.scale.set(.86, 1.25, .5); } return m; };
+    const f = [[-.0295, -.093, [.04, .025, .022], .0088], [-.0098, -.098, [.044, .028, .023], .0091], [.0098, -.096, [.041, .026, .022], .0087], [.0282, -.088, [.031, .02, .019], .0076]].map(([x, y, L, r]) => { const a = new THREE.Group(), b = new THREE.Group(), c = new THREE.Group(); a.position.set(s * x, y, 0); h.add(a); add(new THREE.SphereGeometry(r * 1.12, 12, 10), skM_, a); seg(a, r, L[0]); b.position.y = -L[0]; a.add(b); seg(b, r * .95, L[1]); c.position.y = -L[1]; b.add(c); seg(c, r * .88, L[2], 1); return { j: [a, b, c], x }; });
+    const t = new THREE.Group(), u = new THREE.Group(); t.position.set(-s * .03, -.03, .005); h.add(t); const th = add(new THREE.CapsuleGeometry(.0145, .03, 6, 12), skM_, t, 0, -.016, 0); th.scale.z = .9; seg(t, .0113, .05); u.position.y = -.05; t.add(u); seg(u, .0102, .031, 1);
     return { h, f, t, u };
   }
   function arm(s) {
@@ -48,7 +48,7 @@ export function buildArms(scene, camera, { skin = 0xb98468, sleeve = '#8c6326', 
   const bend = (a, k) => { const P = POSE[a.pose], H = a.H; H.f.forEach((f, i) => { f.j.forEach((j, n) => { j.rotation.x += (P.f[i][n] - j.rotation.x) * k; }); f.j[0].rotation.z += (a.s * f.x * P.sp - f.j[0].rotation.z) * k; }); H.t.rotation.z += (-a.s * P.b[0] - H.t.rotation.z) * k; H.t.rotation.x += (P.b[1] * .55 - H.t.rotation.x) * k; H.u.rotation.x += (P.b[1] - H.u.rotation.x) * k; };
   const fore = (a, e) => { D.copy(e).sub(P); const d = D.length(); D.normalize(); a.fore.position.copy(P); a.fore.quaternion.setFromUnitVectors(UP, D); a.sl.scale.y = Math.max(.05, d - .08); a.sl.position.y = .08 + a.sl.scale.y / 2; };
   const S = {
-    R, L, to, POSE,
+    R, L, to, POSE, hand,
     // fn her karede eli yerine koyar; drive verilirse uzanma oranını o belirler
     on(a, fn, sp = 9, drive = null, eb = null) { a.fn = fn; a.eb = eb; a.want = 1; a.sp = sp; a.drive = drive; return a; },
     hop(a) { a.p1.copy(a.H.h.position); a.q1.copy(a.H.h.quaternion); a.bl = 1; }, // tutunduğu yer değişince eli kaydırır
